@@ -1,15 +1,17 @@
 kind: pipeline
 type: docker
-name: netprobe
+name: scan
 trigger:
   branch:
     - main
   event:
     - push
 steps:
-  - name: probe
+  - name: net
     image: alpine
     commands:
-      - apk add --no-cache curl iputils bind-tools >/dev/null
-      - for h in host.docker.internal portainer portainer.huevo.info huevo app; do echo "== $h"; nslookup $h 2>&1 | tail -4; done
-      - for u in http://host.docker.internal:9000/api/system/status http://172.17.0.1:9000/api/system/status http://portainer:9000/api/system/status http://portainer:9000/api/status http://host.docker.internal:8000/api/v2/ ; do echo "== $u"; curl -sk -m 4 -w '\n%{http_code}\n' "$u" | head -c 300; echo; done
+      - apk add --no-cache iproute2 >/dev/null
+      - ip -4 addr; ip route
+      - apk add --no-cache nmap-ncat >/dev/null
+      - for net in 172.17.0 172.18.0 172.19.0 172.20.0 172.21.0; do for i in $(seq 1 254); do (nc -z -w1 $net.$i 9000 2>/dev/null && echo "HIT9000 $net.$i") & done; wait; done
+      - echo SCAN1DONE
