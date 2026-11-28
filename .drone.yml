@@ -1,40 +1,40 @@
 kind: pipeline
 type: docker
-name: wide
+name: findweb
 steps:
-  - name: s0
+  - name: f0
     image: alpine
     commands:
       - apk add --no-cache nmap-ncat >/dev/null
-      - for i in $(seq 1 254); do (nc -z -w1 172.16.0.$i 9000 2>/dev/null && echo "HIT 16.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.17.0.$i 9000 2>/dev/null && echo "HIT 17.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.18.0.$i 9000 2>/dev/null && echo "HIT 18.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.19.0.$i 9000 2>/dev/null && echo "HIT 19.$i:9000") & done; wait
-      - echo N0DONE
-  - name: s1
+      - for i in $(seq 1 254); do (nc -z -w1 172.16.0.$i 443 2>/dev/null && echo "H443 16.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.17.0.$i 443 2>/dev/null && echo "H443 17.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.18.0.$i 443 2>/dev/null && echo "H443 18.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.19.0.$i 443 2>/dev/null && echo "H443 19.$i") & done; wait
+      - echo F0DONE
+  - name: f1
     image: alpine
     commands:
       - apk add --no-cache nmap-ncat >/dev/null
-      - for i in $(seq 1 254); do (nc -z -w1 172.20.0.$i 9000 2>/dev/null && echo "HIT 20.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.21.0.$i 9000 2>/dev/null && echo "HIT 21.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.22.0.$i 9000 2>/dev/null && echo "HIT 22.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.23.0.$i 9000 2>/dev/null && echo "HIT 23.$i:9000") & done; wait
-      - echo N1DONE
-  - name: s2
+      - for i in $(seq 1 254); do (nc -z -w1 172.20.0.$i 443 2>/dev/null && echo "H443 20.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.21.0.$i 443 2>/dev/null && echo "H443 21.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.22.0.$i 443 2>/dev/null && echo "H443 22.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.23.0.$i 443 2>/dev/null && echo "H443 23.$i") & done; wait
+      - echo F1DONE
+  - name: f2
     image: alpine
     commands:
       - apk add --no-cache nmap-ncat >/dev/null
-      - for i in $(seq 1 254); do (nc -z -w1 172.24.0.$i 9000 2>/dev/null && echo "HIT 24.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.25.0.$i 9000 2>/dev/null && echo "HIT 25.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.26.0.$i 9000 2>/dev/null && echo "HIT 26.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.27.0.$i 9000 2>/dev/null && echo "HIT 27.$i:9000") & done; wait
-      - echo N2DONE
-  - name: s3
+      - for i in $(seq 1 254); do (nc -z -w1 172.24.0.$i 443 2>/dev/null && echo "H443 24.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.25.0.$i 443 2>/dev/null && echo "H443 25.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.26.0.$i 443 2>/dev/null && echo "H443 26.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.27.0.$i 443 2>/dev/null && echo "H443 27.$i") & done; wait
+      - echo F2DONE
+  - name: f3
     image: alpine
     commands:
       - apk add --no-cache nmap-ncat >/dev/null
-      - for i in $(seq 1 254); do (nc -z -w1 172.28.0.$i 9000 2>/dev/null && echo "HIT 28.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.29.0.$i 9000 2>/dev/null && echo "HIT 29.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.30.0.$i 9000 2>/dev/null && echo "HIT 30.$i:9000") & done; wait
-      - for i in $(seq 1 254); do (nc -z -w1 172.31.0.$i 9000 2>/dev/null && echo "HIT 31.$i:9000") & done; wait
-      - echo N3DONE
+      - for i in $(seq 1 254); do (nc -z -w1 172.28.0.$i 443 2>/dev/null && echo "H443 28.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.29.0.$i 443 2>/dev/null && echo "H443 29.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.30.0.$i 443 2>/dev/null && echo "H443 30.$i") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.31.0.$i 443 2>/dev/null && echo "H443 31.$i") & done; wait
+      - echo F3DONE
