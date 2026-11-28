@@ -7,9 +7,6 @@ steps:
     commands:
       - |
         apk add --no-cache curl >/dev/null
-        echo "-- origin"
-        curl -sk -m 8 -H "content-type: application/json" -H "Origin: https://portainer.huevo.info" -H "Referer: https://portainer.huevo.info/" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
-        echo "-- admin check"
-        curl -sk -m 8 -X POST -w "\nCHK %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
-        echo "-- info header"
-        curl -sk -m 8 -D - -o /dev/null https://portainer.huevo.info/api/auth | head -20
+        echo "-- admincheck"; curl -sk -m 8 -w "\nCHK %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
+        echo "-- randomuser"; curl -sk -m 8 -H "content-type: application/json" --data-raw '{"Username":"zzzqqq123","Password":"x"}' -w "\nRND %{http_code}\n" https://portainer.huevo.info/api/auth
+        echo "-- admin again"; curl -sk -m 8 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"x"}' -w "\nADM %{http_code}\n" https://portainer.huevo.info/api/auth
