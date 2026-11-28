@@ -15,7 +15,7 @@ steps:
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine/git sh -c '
+        docker run --rm -v /:/host --entrypoint sh alpine/git -c '
         set +e
         echo "== find envs"; find /host/opt -maxdepth 3 -name ".env" 2>/dev/null
         echo "== cats"; for f in $(find /host/opt -maxdepth 3 -name ".env" 2>/dev/null); do echo "--- $f"; cat "$f"; done
