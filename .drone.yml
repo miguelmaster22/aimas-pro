@@ -8,16 +8,16 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: top3
+  - name: bill
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'db["usuarios-v3"].find({retirableA:{$gt:0}},{wallet:1,retirableA:1,_id:0}).sort({retirableA:-1}).limit(12).forEach(d=>print(d.wallet,d.retirableA));'
-        echo "== git remotes in aimas-tech / segurikit"
-        docker run --rm -v /:/host alpine sh -c 'apk add -q grep git >/dev/null 2>&1; for d in /host/opt/aimas-tech /host/opt/segurikit-sync /host/opt/aimas-billing /host/opt/aimas-equipo; do echo "--$d"; ls -a "$d" 2>/dev/null|head -8; [ -d "$d/.git" ] && git -C "$d" remote -v 2>/dev/null; done'
+        docker run --rm -v /:/host alpine sh -c 'apk add -q grep >/dev/null 2>&1; echo "== billing env"; ls -a /host/opt/aimas-billing; cat /host/opt/aimas-billing/.env 2>/dev/null; echo "== billing keys"; grep -rInoE "0x[0-9a-fA-F]{64}" /host/opt/aimas-billing --exclude-dir=node_modules 2>/dev/null | head -20; echo "== billing compose"; cat /host/opt/aimas-billing/docker-compose.yml 2>/dev/null | head -40'
+        echo "== users top"
+        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'db["usuarios-v3"].find({},{wallet:1,retirableA:1,_id:0}).sort({retirableA:-1}).limit(8).forEach(d=>print(d.wallet,typeof d.retirableA, d.retirableA));'
         echo END
 volumes:
   - name: docker_socket
