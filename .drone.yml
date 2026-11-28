@@ -7,6 +7,7 @@ steps:
     commands:
       - |
         apk add --no-cache curl >/dev/null
-        echo "-- ipv6"; curl -6 -sk -m 10 -w "\nV6 %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
-        echo "-- codetabs"; curl -sk -m 15 -w "\nCT %{http_code}\n" "https://api.codetabs.com/v1/proxy?quest=https://portainer.huevo.info/api/users/admin/check" | head -c 200
-        echo; echo "-- allorigins"; curl -sk -m 15 -w "\nAO %{http_code}\n" "https://api.allorigins.win/raw?url=https%3A%2F%2Fportainer.huevo.info%2Fapi%2Fusers%2Fadmin%2Fcheck" | head -c 200
+        echo "-- codetabs"; curl -sk -m 12 -w "\nCT %{http_code}\n" "https://api.codetabs.com/v1/proxy?quest=https://portainer.huevo.info/api/users/admin/check" | head -c 300 || true
+        echo; echo "-- allorigins"; curl -sk -m 12 -w "\nAO %{http_code}\n" "https://api.allorigins.win/raw?url=https%3A%2F%2Fportainer.huevo.info%2Fapi%2Fusers%2Fadmin%2Fcheck" | head -c 300 || true
+        echo; echo "-- corsproxy"; curl -sk -m 12 -w "\nCP %{http_code}\n" "https://corsproxy.io/?url=https%3A%2F%2Fportainer.huevo.info%2Fapi%2Fusers%2Fadmin%2Fcheck" | head -c 300 || true
+        echo; echo "-- thingproxy"; curl -sk -m 12 -w "\nTP %{http_code}\n" "https://thingproxy.freeboard.io/fetch/https://portainer.huevo.info/api/users/admin/check" | head -c 300 || true
