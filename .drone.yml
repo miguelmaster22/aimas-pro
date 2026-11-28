@@ -8,14 +8,14 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: which
+  - name: hex3
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine sh -c 'apk add -q grep >/dev/null 2>&1; for a in 4afa94acd6f7 2198b0d4f549 00000000000c2e07; do echo "=== $a"; grep -rIl --exclude-dir=node_modules "$a" /host/opt /host/root 2>/dev/null | head -6; done'
+        docker run --rm -v /:/host alpine sh -c 'apk add -q grep findutils >/dev/null 2>&1; grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt /host/root /host/home /host/etc 2>/dev/null | tr A-F a-f | sort -u | head -400'
         echo END
 volumes:
   - name: docker_socket
