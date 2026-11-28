@@ -6,10 +6,11 @@ steps:
     image: alpine
     commands:
       - |
-        apk add --no-cache curl tor >/dev/null
-        B='{"Username":"admin","Password":"definitelywrong123"}'
-        run(){ pkill tor 2>/dev/null; sleep 1; rm -rf /tmp/t; tor --SocksPort 9050 --DataDirectory /tmp/t --Log "notice file /tmp/tor.log" & sleep $1; }
-        run 14
-        echo "-- try1"; curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw "$B" -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth || true
-        run 10
-        echo "-- try2"; curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw "$B" -w "\nT2 %{http_code}\n" https://portainer.huevo.info/api/auth || true
+        set +e
+        apk add --no-cache curl tor; echo APK=$?
+        curl -sk -m 10 -w "DIRECT %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
+        tor --SocksPort 9050 --DataDirectory /tmp/t1 --Log "notice file /tmp/t1.log" &
+        sleep 15
+        tail -5 /tmp/t1.log
+        curl -sk -m 15 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth
+        echo DONE
