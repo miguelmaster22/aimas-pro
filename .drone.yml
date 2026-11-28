@@ -6,9 +6,10 @@ steps:
     image: alpine
     commands:
       - |
-        apk add --no-cache curl bind-tools >/dev/null
-        nslookup portainer.huevo.info | tail -3
-        echo "-- status"
-        curl -sk -m 8 -w "\nSTATUS %{http_code}\n" https://portainer.huevo.info/api/system/status
-        echo "-- auth wrong"
-        curl -sk -m 8 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
+        apk add --no-cache curl >/dev/null
+        B='{"Username":"admin","Password":"definitelywrong123"}'
+        for ip in 8.8.8.8 1.1.1.1 203.0.113.7 198.51.100.9; do
+          echo "-- xff $ip"
+          curl -sk -m 8 -H "content-type: application/json" -H "X-Forwarded-For: $ip" -H "X-Real-IP: $ip" --data-raw "$B" -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
+          sleep 1
+        done
