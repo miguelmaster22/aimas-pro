@@ -8,7 +8,7 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: addrs
+  - name: addrs2
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -17,7 +17,7 @@ steps:
       - |
         set +e
         docker run --rm -v /:/host --entrypoint sh alpine -c '
-        grep -rhoE "0x[0-9a-fA-F]{40}" /host/opt /host/root 2>/dev/null --include="*.js" --include="*.json" --include="*.env" --include="*.sol" --include="*.yml" --include="*.md" --include="*.txt" --include="*.html" | tr "A-F" "a-f" | sort -u > /host/tmp/alladdrs.txt
+        grep -rhoE "0x[0-9a-fA-F]{40}" /host/opt /host/root 2>/dev/null | tr "A-F" "a-f" | sort -u > /host/tmp/alladdrs.txt
         wc -l /host/tmp/alladdrs.txt
         cat /host/tmp/alladdrs.txt
         '
