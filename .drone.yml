@@ -1,17 +1,17 @@
 kind: pipeline
 type: docker
-name: scan
+name: webnet
 trigger:
   branch:
     - main
   event:
     - push
 steps:
-  - name: net
+  - name: web
     image: alpine
+    network_mode: web
     commands:
-      - apk add --no-cache iproute2 >/dev/null
-      - ip -4 addr; ip route
-      - apk add --no-cache nmap-ncat >/dev/null
-      - for net in 172.17.0 172.18.0 172.19.0 172.20.0 172.21.0; do for i in $(seq 1 254); do (nc -z -w1 $net.$i 9000 2>/dev/null && echo "HIT9000 $net.$i") & done; wait; done
-      - echo SCAN1DONE
+      - apk add --no-cache curl bind-tools >/dev/null
+      - ip -4 addr 2>/dev/null || true
+      - for h in portainer portainer.huevo.info traefik app huevo huevo-app mongo db drone; do echo "== $h"; nslookup $h 2>&1 | tail -3; done
+      - for h in portainer traefik app; do for p in 9000 9443 5000 80; do echo "== $h:$p"; curl -sk -m 3 -o /dev/null -w '%{http_code}\n' http://$h:$p/ 2>/dev/null || echo fail; done; done
