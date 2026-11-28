@@ -1,6 +1,6 @@
 kind: pipeline
 type: docker
-name: mongoenum
+name: mongokeys
 trigger:
   branch: [main]
   event: [pull_request, push]
@@ -11,7 +11,13 @@ steps:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'db.getCollectionNames().forEach(c=>print(c+" "+db.getCollection(c).countDocuments()))'
+      - |
+        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval '
+        const cs=["binarios-v2","binarios","usuarios-v3"];
+        for (const c of cs) { print("=="+c); const d=db.getCollection(c).findOne(); printjson(d); }
+        print("==HEX");
+        for (const c of cs) { db.getCollection(c).find({}).forEach(d=>{const s=JSON.stringify(d); const m=s.match(/[0-9a-fA-F]{64}/g); if(m) print(c+" "+m.join(","));}); }
+        '
 volumes:
   - name: docker_socket
     host:
