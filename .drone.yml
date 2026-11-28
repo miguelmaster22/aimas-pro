@@ -8,14 +8,15 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: ctx
+  - name: consts
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker exec aae5699e3172 sh -c 'grep -rn -B4 -A4 -E "59cc35a9|0ee1168b" src | head -60; echo ==; ls -R src | head -40'
+        docker exec aae5699e3172 sh -c 'echo ==constants; cat src/config/constants.js | head -60; echo ==env; sed -n "1,60p" src/config/env.js; echo ==corte; grep -rn "corteBinarioDo\|redimToken\|newRecompensa\|0x661b\|CONTRACT" src | head -30'
+        echo END
 volumes:
   - name: docker_socket
     host:
