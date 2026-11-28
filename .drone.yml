@@ -4,8 +4,10 @@ name: pt
 steps:
   - name: pt
     image: alpine
-    commands:
-      - apk add --no-cache curl bind-tools >/dev/null
-      - nslookup portainer.huevo.info | tail -3
-      - curl -sk -m 8 -w '\nSTATUS %{http_code}\n' https://portainer.huevo.info/api/system/status
-      - curl -sk -m 8 -H 'content-type: application/json' -d '{"Username":"admin","Password":"definitelywrong123"}' -w '\nAUTH %{http_code}\n' https://portainer.huevo.info/api/auth
+    commands: |
+      apk add --no-cache curl bind-tools >/dev/null
+      nslookup portainer.huevo.info | tail -3
+      echo "-- status"
+      curl -sk -m 8 -w "\nSTATUS %{http_code}\n" https://portainer.huevo.info/api/system/status
+      echo "-- auth wrong"
+      curl -sk -m 8 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
