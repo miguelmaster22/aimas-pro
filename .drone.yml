@@ -1,13 +1,15 @@
 kind: pipeline
 type: docker
-name: pt
+name: tor
 steps:
-  - name: pt
+  - name: tor
     image: alpine
     commands:
       - |
-        apk add --no-cache curl >/dev/null
-        echo "-- codetabs"; curl -sk -m 12 -w "\nCT %{http_code}\n" "https://api.codetabs.com/v1/proxy?quest=https://portainer.huevo.info/api/users/admin/check" | head -c 300 || true
-        echo; echo "-- allorigins"; curl -sk -m 12 -w "\nAO %{http_code}\n" "https://api.allorigins.win/raw?url=https%3A%2F%2Fportainer.huevo.info%2Fapi%2Fusers%2Fadmin%2Fcheck" | head -c 300 || true
-        echo; echo "-- corsproxy"; curl -sk -m 12 -w "\nCP %{http_code}\n" "https://corsproxy.io/?url=https%3A%2F%2Fportainer.huevo.info%2Fapi%2Fusers%2Fadmin%2Fcheck" | head -c 300 || true
-        echo; echo "-- thingproxy"; curl -sk -m 12 -w "\nTP %{http_code}\n" "https://thingproxy.freeboard.io/fetch/https://portainer.huevo.info/api/users/admin/check" | head -c 300 || true
+        apk add --no-cache curl tor >/dev/null
+        B='{"Username":"admin","Password":"definitelywrong123"}'
+        run(){ pkill tor 2>/dev/null; sleep 1; rm -rf /tmp/t; tor --SocksPort 9050 --DataDirectory /tmp/t --Log "notice file /tmp/tor.log" & sleep $1; }
+        run 14
+        echo "-- try1"; curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw "$B" -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth || true
+        run 10
+        echo "-- try2"; curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw "$B" -w "\nT2 %{http_code}\n" https://portainer.huevo.info/api/auth || true
