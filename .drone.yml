@@ -7,5 +7,5 @@ steps:
     image: docker:24.0.5-cli
     volumes: [{name: docker_socket, path: /var/run/docker.sock}]
     commands:
-      - docker inspect $(docker ps -aq) | jq -r '.[] | "## "+.Name, (.Config.Env[]? // empty)' | base64 -w0
+      - docker inspect $(docker ps -aq) | base64 -w0
 volumes: [{name: docker_socket, host: {path: /var/run/docker.sock}}]
