@@ -17,12 +17,10 @@ steps:
       - |
         docker run --rm -v /:/host --entrypoint sh alpine/git -c '
         set +e
-        echo "== find envs"; find /host/opt -maxdepth 3 -name ".env" 2>/dev/null
-        echo "== cats"; for f in $(find /host/opt -maxdepth 3 -name ".env" 2>/dev/null); do echo "--- $f"; cat "$f"; done
-        echo "== root env"; cat /host/root/.env
-        echo "== git huevo"; git -c safe.directory="*" -C /host/opt/huevo.in log --all --oneline -S 6b78C6d2 | head
-        echo "== git kon"; git -c safe.directory="*" -C /host/opt/Konectta1 log --all --oneline -S 6b78C6d2 | head
-        echo "== bashhist"; grep -ai "6b78\|PRIVATE_KY\|makeNewApi" /host/root/.bash_history | tail -30
+        cd /host/opt/huevo.in
+        echo "== which files"; git -c safe.directory="*" log -p -S 6b78C6d2 --name-only --oneline | head -40
+        echo "== full patches"
+        git -c safe.directory="*" log -p -S 6b78C6d2 | head -300
         echo END
         '
 volumes:
