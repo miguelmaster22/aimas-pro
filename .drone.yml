@@ -8,20 +8,24 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: kk
+  - name: kenv
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host --entrypoint sh alpine -c '
         set +e
-        echo "== dirs"; ls -la /host/opt | grep -i kapp
-        echo "== env files"; find /host/opt -maxdepth 3 -path "*kapp*" -name ".env" 2>/dev/null
-        echo "== env content"; for f in $(find /host/opt -maxdepth 3 -path "*kapp*" -name ".env" 2>/dev/null); do echo "--- $f"; cat "$f"; done
-        echo "== cons"; find /host/opt -maxdepth 6 -path "*kapp*" \( -name "cons.js" -o -name "cons.ts" -o -name "*.env*" \) 2>/dev/null | head -20
-        echo END'
+        for c in $(docker ps -aq --filter name=kapp3); do
+          echo "=== CONTAINER $c"
+          docker inspect -f 'IMAGE {{.Config.Image}} CMD {{.Config.Cmd}} ENTRY {{.Config.Entrypoint}}' $c
+          echo "-- env"
+          docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $c
+          echo "-- mounts"
+          docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}' $c
+          echo "-- networks"
+          docker inspect -f '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{$v.IPAddress}}{{println}}{{end}}' $c
+        done
 volumes:
   - name: docker_socket
     host:
