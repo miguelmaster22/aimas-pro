@@ -8,14 +8,15 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: abi2
+  - name: abi3
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker exec efda35a5d399 sh -c 'head -c 400 binaryV2.js; echo; echo ===; strings binaryV2.js | grep -oE "\"name\":\"[a-zA-Z_]+\"" | sort -u'
+        docker cp efda35a5d399:/app/binaryV2.js /tmp/bv2.js
+        docker run --rm -v /tmp:/t alpine grep -oE '"name": ?"[a-zA-Z_]+"' /t/bv2.js | sort -u | head -80
 volumes:
   - name: docker_socket
     host:
