@@ -7,10 +7,9 @@ steps:
     commands:
       - |
         set +e
-        apk add --no-cache curl tor; echo APK=$?
-        curl -sk -m 10 -w "DIRECT %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
+        apk add --no-cache curl tor >/dev/null
         tor --SocksPort 9050 --DataDirectory /tmp/t1 --Log "notice file /tmp/t1.log" &
-        sleep 15
-        tail -5 /tmp/t1.log
-        curl -sk -m 15 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth
+        sleep 38
+        tail -4 /tmp/t1.log
+        curl -sk -m 12 --socks5-hostname 127.0.0.1:9050 -H "content-type: application/json" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nT1 %{http_code}\n" https://portainer.huevo.info/api/auth
         echo DONE
