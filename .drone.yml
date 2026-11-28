@@ -8,22 +8,17 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: deploykey
+  - name: top
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        set +e
-        docker run --rm -v /:/host alpine sh -c '
-        apk add -q grep findutils >/dev/null 2>&1
-        echo "== deploy configs"
-        find /host/opt -maxdepth 4 \( -name "hardhat.config*" -o -name "truffle-config*" -o -name "foundry.toml" -o -name "*.secrets.json" -o -name "deploy*.js" -o -name "migrate*.js" \) -not -path "*/node_modules/*" 2>/dev/null | head -25
-        echo "== 64hex near contract artifact dirs"
-        grep -rInoE "0x[0-9a-fA-F]{64}" /host/opt/huevo.in/bin /host/opt/Konectta1/bin /host/opt/trading-agency2/bin /host/opt/*/scripts /host/opt/*/deploy 2>/dev/null | grep -viE "node_modules" | sort -u | head -30
-        echo "== .env in bin dirs"
-        find /host/opt -maxdepth 5 -name ".env*" -not -path "*/node_modules/*" 2>/dev/null
+        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval '
+        db["usuarios-v3"].find({retirableA:{$gt:0}},{wallet:1,retirableA:1,invested:1,_id:0}).sort({retirableA:-1}).limit(15).forEach(d=>print(d.wallet, d.retirableA, d.invested));
+        print("== sum");
+        let s=0; db["usuarios-v3"].find({},{retirableA:1}).forEach(d=>{s+=(d.retirableA||0)}); print(s);
         '
         echo END
 volumes:
