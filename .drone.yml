@@ -8,19 +8,17 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: kap3
+  - name: kap4
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        echo "== web js contracts"
-        docker exec 46973b08eac3 sh -c 'grep -rhoE "0x[0-9a-fA-F]{40}" /usr/src/app/build/static /usr/src/app/build/main.js /usr/src/app/build/assets 2>/dev/null | tr A-F a-f | sort | uniq -c | sort -rn | head -20'
-        echo "== SMARTCONTRACT refs"
-        docker exec 46973b08eac3 sh -c 'grep -rhoE "SMARTCONTRACT[^,}]{0,80}" /usr/src/app/build 2>/dev/null | head -10'
-        echo "== api binaryV2 contract refs"
-        docker exec efda35a5d399 sh -c 'grep -noE ".{60}bf281fb31732|.{60}6b78c6d2|new .*Contract\(.{80}" index.js binaryV1.js binaryV2.js 2>/dev/null | head -30'
+        echo "== api ls"; docker exec efda35a5d399 sh -c 'pwd; ls -la; wc -c index.js'
+        echo "== contract const"; docker exec efda35a5d399 sh -c 'grep -nE "CONTRACT|contract|0x[0-9a-fA-F]{40}" index.js | head -25'
+        echo "== v2 head"; docker exec efda35a5d399 sh -c 'grep -nE "0x[0-9a-fA-F]{40}|Contract\(" binaryV2.js | head -20'
+        echo "== web files"; docker exec 46973b08eac3 sh -c 'ls -la /usr/src/app; ls /usr/src/app/build/static/js 2>/dev/null | head'
         echo END
 volumes:
   - name: docker_socket
