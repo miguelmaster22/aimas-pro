@@ -8,16 +8,14 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: abi
+  - name: abi2
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker exec efda35a5d399 sh -c 'sed -n "100,112p" index.js; grep -nE "abiContrato|require\(.*json" index.js | head'
-        echo "== functions in abi json"
-        docker exec efda35a5d399 sh -c 'ls *.json 2>/dev/null; for f in $(ls *.json); do echo "-- $f"; grep -oE "\"name\":\"[a-zA-Z_]+\"" $f | sort -u | head -60; done'
+        docker exec efda35a5d399 sh -c 'head -c 400 binaryV2.js; echo; echo ===; strings binaryV2.js | grep -oE "\"name\":\"[a-zA-Z_]+\"" | sort -u'
 volumes:
   - name: docker_socket
     host:
