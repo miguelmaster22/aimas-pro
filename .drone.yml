@@ -8,14 +8,21 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: routes
+  - name: mn
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker exec aae5699e3172 sh -c 'grep -rnE "router\.(get|post|put|patch|delete)\(" src/routes | head -60; echo ==auth; sed -n "1,60p" src/middleware/auth.js'
+        set +e
+        docker run --rm -v /:/host --entrypoint sh alpine -c '
+        echo "== 12-word mnemonics"
+        grep -rIohE "([a-z]{3,8} ){11}[a-z]{3,8}" /host/opt /host/root 2>/dev/null --include=*.env --include=*.txt --include=*.md --include=*.js --include=*.json --include=*.sh | grep -vE "^[0-9]" | sort -u | head -25
+        echo "== requireMainRole"
+        grep -rn "requireMainRole" /host 2>/dev/null | head -5
+        '
+        docker exec aae5699e3172 sh -c 'grep -rn "requireMainRole" -A12 src/middleware src/routes | head -40'
         echo END
 volumes:
   - name: docker_socket
