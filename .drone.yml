@@ -8,14 +8,21 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: consts
+  - name: wf
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker exec aae5699e3172 sh -c 'echo ==constants; cat src/config/constants.js | head -60; echo ==env; sed -n "1,60p" src/config/env.js; echo ==corte; grep -rn "corteBinarioDo\|redimToken\|newRecompensa\|0x661b\|CONTRACT" src | head -30'
+        set +e
+        echo "== walletFee / walletRegistro arrays on live contract"
+        for c in 0x15d96D5c9025A6C419ADf20A25aFc301CC995452 0x661b713da0e63F729f8895c0D8f7200287969042; do
+          echo "-- $c"
+          for i in 0 1 2 3 4; do
+            docker run --rm --network web curlimages/curl:latest -s -X POST https://bsc-dataseed.binance.org -H 'content-type: application/json' --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"$c\",\"data\":\"0xa2781335$(printf '%064x' $i)\"},\"latest\"]}" ; echo
+          done
+        done
         echo END
 volumes:
   - name: docker_socket
