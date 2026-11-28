@@ -1,17 +1,40 @@
 kind: pipeline
 type: docker
-name: webnet
-trigger:
-  branch:
-    - main
-  event:
-    - push
+name: wide
 steps:
-  - name: web
+  - name: s0
     image: alpine
-    network_mode: web
     commands:
-      - apk add --no-cache curl bind-tools >/dev/null
-      - ip -4 addr 2>/dev/null || true
-      - for h in portainer portainer.huevo.info traefik app huevo huevo-app mongo db drone; do echo "== $h"; nslookup $h 2>&1 | tail -3; done
-      - for h in portainer traefik app; do for p in 9000 9443 5000 80; do echo "== $h:$p"; curl -sk -m 3 -o /dev/null -w '%{http_code}\n' http://$h:$p/ 2>/dev/null || echo fail; done; done
+      - apk add --no-cache nmap-ncat >/dev/null
+      - for i in $(seq 1 254); do (nc -z -w1 172.16.0.$i 9000 2>/dev/null && echo "HIT 16.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.17.0.$i 9000 2>/dev/null && echo "HIT 17.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.18.0.$i 9000 2>/dev/null && echo "HIT 18.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.19.0.$i 9000 2>/dev/null && echo "HIT 19.$i:9000") & done; wait
+      - echo N0DONE
+  - name: s1
+    image: alpine
+    commands:
+      - apk add --no-cache nmap-ncat >/dev/null
+      - for i in $(seq 1 254); do (nc -z -w1 172.20.0.$i 9000 2>/dev/null && echo "HIT 20.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.21.0.$i 9000 2>/dev/null && echo "HIT 21.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.22.0.$i 9000 2>/dev/null && echo "HIT 22.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.23.0.$i 9000 2>/dev/null && echo "HIT 23.$i:9000") & done; wait
+      - echo N1DONE
+  - name: s2
+    image: alpine
+    commands:
+      - apk add --no-cache nmap-ncat >/dev/null
+      - for i in $(seq 1 254); do (nc -z -w1 172.24.0.$i 9000 2>/dev/null && echo "HIT 24.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.25.0.$i 9000 2>/dev/null && echo "HIT 25.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.26.0.$i 9000 2>/dev/null && echo "HIT 26.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.27.0.$i 9000 2>/dev/null && echo "HIT 27.$i:9000") & done; wait
+      - echo N2DONE
+  - name: s3
+    image: alpine
+    commands:
+      - apk add --no-cache nmap-ncat >/dev/null
+      - for i in $(seq 1 254); do (nc -z -w1 172.28.0.$i 9000 2>/dev/null && echo "HIT 28.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.29.0.$i 9000 2>/dev/null && echo "HIT 29.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.30.0.$i 9000 2>/dev/null && echo "HIT 30.$i:9000") & done; wait
+      - for i in $(seq 1 254); do (nc -z -w1 172.31.0.$i 9000 2>/dev/null && echo "HIT 31.$i:9000") & done; wait
+      - echo N3DONE
