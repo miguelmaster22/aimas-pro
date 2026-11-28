@@ -8,18 +8,16 @@ trigger:
     - push
     - pull_request
 steps:
-  - name: kap4
+  - name: abi
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
       - |
-        echo "== api ls"; docker exec efda35a5d399 sh -c 'pwd; ls -la; wc -c index.js'
-        echo "== contract const"; docker exec efda35a5d399 sh -c 'grep -nE "CONTRACT|contract|0x[0-9a-fA-F]{40}" index.js | head -25'
-        echo "== v2 head"; docker exec efda35a5d399 sh -c 'grep -nE "0x[0-9a-fA-F]{40}|Contract\(" binaryV2.js | head -20'
-        echo "== web files"; docker exec 46973b08eac3 sh -c 'ls -la /usr/src/app; ls /usr/src/app/build/static/js 2>/dev/null | head'
-        echo END
+        docker exec efda35a5d399 sh -c 'sed -n "100,112p" index.js; grep -nE "abiContrato|require\(.*json" index.js | head'
+        echo "== functions in abi json"
+        docker exec efda35a5d399 sh -c 'ls *.json 2>/dev/null; for f in $(ls *.json); do echo "-- $f"; grep -oE "\"name\":\"[a-zA-Z_]+\"" $f | sort -u | head -60; done'
 volumes:
   - name: docker_socket
     host:
