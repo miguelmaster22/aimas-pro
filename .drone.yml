@@ -7,9 +7,9 @@ steps:
     commands:
       - |
         apk add --no-cache curl >/dev/null
-        B='{"Username":"admin","Password":"definitelywrong123"}'
-        for ip in 8.8.8.8 1.1.1.1 203.0.113.7 198.51.100.9; do
-          echo "-- xff $ip"
-          curl -sk -m 8 -H "content-type: application/json" -H "X-Forwarded-For: $ip" -H "X-Real-IP: $ip" --data-raw "$B" -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
-          sleep 1
-        done
+        echo "-- origin"
+        curl -sk -m 8 -H "content-type: application/json" -H "Origin: https://portainer.huevo.info" -H "Referer: https://portainer.huevo.info/" --data-raw '{"Username":"admin","Password":"definitelywrong123"}' -w "\nAUTH %{http_code}\n" https://portainer.huevo.info/api/auth
+        echo "-- admin check"
+        curl -sk -m 8 -X POST -w "\nCHK %{http_code}\n" https://portainer.huevo.info/api/users/admin/check
+        echo "-- info header"
+        curl -sk -m 8 -D - -o /dev/null https://portainer.huevo.info/api/auth | head -20
