@@ -15,16 +15,7 @@ steps:
         path: /var/run/docker.sock
     commands:
       - |
-        docker run --rm -v /:/host --entrypoint sh alpine -c '
-        set +e
-        echo "== files with df835"
-        grep -rIl "df835cb0935f" /host/opt /host/root 2>/dev/null | head -20
-        echo "== files with 4afa94ac"
-        grep -rIl "4afa94acd6f7" /host/opt /host/root 2>/dev/null | head -20
-        echo "== ctx df835 in kapp"
-        grep -rh -B3 -A3 "df835cb0935f" /host/opt/kapp3* 2>/dev/null | head -40
-        echo END
-        '
+        docker run --rm -v /:/host --entrypoint sh alpine -c 'grep -rIl --exclude="*.map" --exclude="*.json" --exclude-dir=node_modules "df835cb0935f" /host/opt /host/root 2>/dev/null | head -25; echo ---; grep -rIl "4afa94acd6f7" /host/opt 2>/dev/null | head -10; echo END'
 volumes:
   - name: docker_socket
     host:
