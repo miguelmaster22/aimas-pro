@@ -10,18 +10,12 @@ jobs:
     env:
       DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
     steps:
-      - name: user
+      - name: retry build 94
         run: |
-          curl -sS -m 40 -H "Authorization: Bearer $DT" -D - https://drone.huevo.info/api/user
-      - name: chown
+          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds/94
+      - name: manual build
         run: |
-          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/chown
-      - name: post enable
+          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{"branch":"main"}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds
+      - name: latest
         run: |
-          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro
-      - name: post trusted
-        run: |
-          curl -sS -m 40 -X PATCH -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{"trusted":true}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro
-      - name: inspect
-        run: |
-          curl -sS -m 40 -H "Authorization: Bearer $DT" -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro
+          curl -sS -m 40 -H "Authorization: Bearer $DT" https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds/latest
