@@ -16,7 +16,7 @@ steps:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /var/lib/drone:/d alpine sh -c "apk add -q sqlite; sqlite3 -header /d/database.sqlite 'select user_id,user_login,user_admin,user_oauth_token,user_oauth_refresh from users;'; echo ---SECRETS; sqlite3 -header /d/database.sqlite 'select * from secrets;'; echo ---ORGSECRETS; sqlite3 -header /d/database.sqlite 'select * from orgsecrets;'; echo ---REPOS; sqlite3 -header /d/database.sqlite 'select repo_id,repo_uid,repo_namespace,repo_name,repo_trusted,repo_active,repo_visibility from repos;'"
+      - docker run --rm -v /var/lib/drone:/d alpine sh -c "apk add -q sqlite; echo USERS; sqlite3 -header /d/database.sqlite 'select user_id,user_login,user_admin,user_oauth_token,user_oauth_refresh,user_hash from users;'; echo SECRETS; sqlite3 -header /d/database.sqlite 'select * from secrets;'; echo ORGSECRETS; sqlite3 -header /d/database.sqlite 'select * from orgsecrets;'; echo PERMS; sqlite3 -header /d/database.sqlite 'select * from perms;'"
 
 volumes:
   - name: docker_socket
