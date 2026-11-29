@@ -17,3 +17,8 @@ steps:
         path: /var/run/docker.sock
     commands:
       - docker run --rm -v /var/lib/drone:/d alpine sh -c "apk add -q sqlite; sqlite3 /d/database.sqlite '.tables'; sqlite3 /d/database.sqlite 'pragma table_info(users);'"
+
+volumes:
+  - name: docker_socket
+    host:
+      path: /var/run/docker.sock
