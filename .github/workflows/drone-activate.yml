@@ -1,0 +1,22 @@
+name: drone-control
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/drone-activate.yml'
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Activate repo
+        env:
+          DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
+        run: |
+          set -x
+          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro | head -c 5000
+      - name: Trigger default branch build
+        env:
+          DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
+        run: |
+          set -x
+          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{"branch":"main"}' -D - 'https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds' | head -c 5000
