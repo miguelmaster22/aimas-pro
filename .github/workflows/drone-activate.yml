@@ -8,15 +8,22 @@ jobs:
   control:
     runs-on: ubuntu-latest
     steps:
-      - name: Activate repo
+      - name: Try activate variants
         env:
           DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
         run: |
-          set -x
-          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro | head -c 5000
+          for spec in \
+            'POST|api/user/repos|{"slug":"foxisinthecity/aimas-pro"}' \
+            'POST|api/repos/foxisinthecity/aimas-pro/enable|{}' \
+            'POST|api/repos/foxisinthecity/aimas-pro/repair|{}' \
+            'POST|api/user/repos/sync|{}'; do
+            m=${spec%%|*}; rest=${spec#*|}; p=${rest%%|*}; b=${rest#*|}
+            echo "===== $m $p $b"
+            curl -sS -m 40 -X "$m" -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d "$b" -D - "https://drone.huevo.info/$p" | head -c 4000
+            echo
+          done
       - name: Trigger default branch build
         env:
           DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
         run: |
-          set -x
           curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{"branch":"main"}' -D - 'https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds' | head -c 5000
