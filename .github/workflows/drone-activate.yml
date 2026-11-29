@@ -10,12 +10,10 @@ jobs:
     env:
       DT: Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
     steps:
-      - name: retry build 94
+      - name: manual form build
         run: |
-          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds/94
-      - name: manual build
-        run: |
-          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -H 'Content-Type: application/json' -d '{"branch":"main"}' -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds
+          curl -sS -m 40 -X POST -H "Authorization: Bearer $DT" -d branch=main -D - https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds
       - name: latest
         run: |
+          sleep 4
           curl -sS -m 40 -H "Authorization: Bearer $DT" https://drone.huevo.info/api/repos/foxisinthecity/aimas-pro/builds/latest
