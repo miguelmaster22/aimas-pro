@@ -1,0 +1,21 @@
+name: fetchdrone
+on: workflow_dispatch
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - name: dump
+        run: |
+          B=https://drone.huevo.info
+          DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
+          for path in /api/repos/foxisinthecity/aimas-pro/builds/526 /api/repos/foxisinthecity/aimas-pro/builds/latest /api/repos/foxisinthecity/aimas-pro/builds; do
+            echo "########## $path"
+            curl -sS -m 70 -H "Authorization: Bearer $DT" -D - "$B$path" | head -c 30000 || true
+            echo
+          done
+          for s in 1 2 3 4 5; do for st in 1 2; do
+            path="/api/repos/foxisinthecity/aimas-pro/builds/526/logs/$s/$st"
+            echo "########## $path"
+            curl -sS -m 100 -H "Authorization: Bearer $DT" -D - "$B$path" | head -c 30000 || true
+            echo
+          done; done
