@@ -1,0 +1,10 @@
+name: probe3
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://drone.huevo.info/ http://drone.huevo.info/ https://huevo.info/ ; do echo "===== $u"; curl -skS -m 12 -o /dev/null -D - "$u" 2>&1 | head -20; done
+          echo "=== scan"
+          for port in 81 443 8000 8080 8081 8090 8181 8443 8888 9001 10080 32400; do (timeout 3 bash -c "cat </dev/null >/dev/tcp/82.25.93.122/$port" 2>/dev/null && echo "$port open") & done; wait
