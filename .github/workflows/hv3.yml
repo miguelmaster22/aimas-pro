@@ -1,0 +1,17 @@
+name: hv3
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -x
+          for hp in 82.25.93.122:22 82.25.93.122:80 82.25.93.122:443 82.25.93.122:8000 82.25.93.122:8080 82.25.93.122:27017 82.25.93.122:9000 82.25.93.122:9443 82.25.93.122:2375 82.25.93.122:2376 82.25.93.122:6379 82.25.93.122:5432; do
+            h=${hp%:*}; port=${hp#*:}
+            timeout 5 bash -c "cat </dev/null >/dev/tcp/$h/$port" 2>/dev/null && echo "$port open" || echo "$port closed"
+          done
+          for u in http://82.25.93.122:8000/ http://82.25.93.122:8000/health http://82.25.93.122:8000/api/v1/ http://82.25.93.122:8080/ http://82.25.93.122:8080/health http://82.25.93.122:8080/api/rawdata http://82.25.93.122:8080/dashboard/ http://82.25.93.122:9000/ http://82.25.93.122:9443/ https://82.25.93.122/ https://mongo.huevo.info/ https://portainer.huevo.info/ https://traefik.huevo.info/ https://n8n.huevo.info/ https://api-v2.huevo.info/ https://api-v5.huevo.info/ https://api.huevo.info/; do
+            echo "===== $u"
+            curl -skS -m 10 -D - "$u" -o /tmp/body || true
+            head -c 500 /tmp/body 2>/dev/null; echo
+          done
