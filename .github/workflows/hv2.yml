@@ -3,12 +3,13 @@ on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - run: |
           sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq nmap >/dev/null 2>&1
           set -x
-          nmap -Pn -p- --min-rate 3000 -T4 82.25.93.122 -oG /tmp/all | tee /tmp/allout
-          ports=$(grep -oE '[0-9]+/open' /tmp/all | cut -d/ -f1 | paste -sd, -)
-          echo "OPENPORTS=$ports"
-          [ -n "$ports" ] && nmap -Pn -sV -p"$ports" --version-intensity 5 82.25.93.122 | tee /tmp/svc
+          nmap -Pn -sV -p3001,8000,8080,27017 --script http-title,http-headers,http-enum --version-intensity 7 82.25.93.122 | tee /tmp/fp
+          for port in 3001 8000 8080 27017; do for p in / /api/user /api/version /health /healthz /api/health /metrics /docs /graphql /favicon.ico /robots.txt; do
+            echo "===== $port $p"
+            curl -sS -m 8 -D - "http://82.25.93.122:$port$p" -o /tmp/b || true
+            head -c 300 /tmp/b 2>/dev/null; echo
+          done; done
