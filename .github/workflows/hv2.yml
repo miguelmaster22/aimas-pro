@@ -7,9 +7,13 @@ jobs:
       - run: |
           set -x
           B=http://82.25.93.122:3001
-          for p in /api/health /api/wallet /api/wallets /api/wallet/create /api/user /api/users /api/usuario /api/usuarios /api/binario /api/binary /api/binario/todo /api/total /api/retiro /api/retiros /api/takeProfit /api/calculate /api/calculate/retiro /api/puntos /api/puntos/add /api/admin /api/auth /api/auth/login /api/login /api/register /api/config /api/settings /api/stats /api/report /api/info /api/version /api/setup /api/seed /api/contract /api/contracts /api/abi /api/db /api/mongo /api/price /api/prices /api/balance /api/balances /api/transactions /api/deposits /api/withdraw /api/withdrawals /api/plans /api/plan /api/network /api/tree /api/referrals /api/kyc /api/upload /api/files /api/health /api/v1/user /api/v1/users /api/v1/wallet /api/v1/wallets /api/v1/binario /api/v1/retiro /api/v1/admin /api/v1/config /api/v1/stats /api/v2/health; do
-            code=$(curl -sS -m 8 -o /tmp/b -w '%{http_code}' "$B$p" 2>/dev/null || echo 000)
-            if [ "$code" != "404" ] && [ "$code" != "000" ]; then echo "HIT $code $p"; head -c 400 /tmp/b; echo; fi
+          for p in /api/auth/login /api/auth/register /api/auth/refresh /api/auth/me /api/auth/profile /api/login /api/register /api/refresh /api/users /api/users/login /api/user/login /api/plans /api/admin/login; do
+            echo "===== POST $p"
+            curl -sS -m 10 -X POST -H 'Content-Type: application/json' -d '{}' -D - "$B$p" -o /tmp/b || true
+            head -c 500 /tmp/b 2>/dev/null; echo
           done
-          echo "=== done health"
-          curl -sS -m 8 -D - "$B/api/health"
+          for h in 'X-Api-Key: 1234567890' 'token: 1234567890' 'Authorization: Bearer 1234567890' 'Authorization: 1234567890' 'x-api-token: 1234567890'; do
+            echo "===== plans with $h"
+            curl -sS -m 10 -H "$h" -D - "$B/api/plans" -o /tmp/b || true
+            head -c 500 /tmp/b 2>/dev/null; echo
+          done
