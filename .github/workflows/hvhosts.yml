@@ -1,0 +1,31 @@
+name: hvhosts
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          IP=82.25.93.122
+          HOSTS='api-beta-v2.kap3.app api-old.kap3.app api.kap3.app beta-v2.kap3.app beta.kap3.app old.kap3.app test-v2.kap3.app test1.kap3.app api-aimas1.huevo.info api-miguel.huevo.info api-v2.huevo.info api-v5.huevo.info claude-wa.huevo.info drone.huevo.info evo-api.huevo.info huevo-in.huevo.info huevo.info mongo.huevo.info n8n.huevo.info portainer.huevo.info surfsense-api.huevo.info surfsense-electric.huevo.info surfsense.huevo.info traefik.huevo.info www.drone.huevo.info www.huevo.info'
+          for h in $HOSTS; do
+            for p in 80 443; do
+              [ "$p" = 443 ] && S=https || S=http
+              echo "===== $h:$p /"
+              curl -ksS -m 10 --resolve "$h:$p:$IP" -D - "$S://$h:$p/" -o /tmp/b || true
+              head -c 500 /tmp/b 2>/dev/null; echo
+              for path in /api/user /api/version /rest/settings /api/status; do
+                echo "--- $h:$p$path"
+                curl -ksS -m 8 --resolve "$h:$p:$IP" -o /tmp/c -w 'HTTP %{http_code} SIZE %{size_download}\n' "$S://$h:$p$path" || true
+                head -c 240 /tmp/c 2>/dev/null; echo
+              done
+            done
+          done
+          echo "===== direct ports with Host"
+          for p in 3001 8000 8080; do
+            for h in drone.huevo.info api-v5.huevo.info portainer.huevo.info n8n.huevo.info mongo.huevo.info; do
+              echo "--- $h:$p /"
+              curl -sS -m 8 -H "Host: $h" -D - "http://$IP:$p/" -o /tmp/d || true
+              head -c 300 /tmp/d 2>/dev/null; echo
+            done
+          done

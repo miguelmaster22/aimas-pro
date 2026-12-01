@@ -1,0 +1,19 @@
+name: hvn8n
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          B=https://n8n.huevo.info
+          for p in /rest/settings /rest/login /rest/me /rest/workflows /rest/credentials /rest/executions /rest/projects /rest/users /rest/owner /rest/community-packages /rest/active-workflows /metrics; do
+            echo "===== $p"
+            curl -ksS -m 20 -D - -o /tmp/n "$B$p" || true
+            head -c 3000 /tmp/n; echo
+          done
+          for p in /api/v1/workflows /api/v1/credentials /api/v1/executions /api/v1/users; do
+            echo "===== $p"
+            curl -ksS -m 20 -D - -o /tmp/n "$B$p" || true
+            head -c 2000 /tmp/n; echo
+          done

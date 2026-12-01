@@ -1,0 +1,14 @@
+name: hvport
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          B=https://portainer.huevo.info
+          for p in /api/status /api/settings/public /api/endpoints /api/endpoints/1/docker/info /api/endpoints/1/docker/version '/api/endpoints/1/docker/containers/json?all=1' /api/stacks /api/users /api/registries /api/dockerhub /api/templates /api/system/status; do
+            echo "===== $p"
+            curl -ksS -m 20 -D - -o /tmp/p "$B$p" || true
+            head -c 4000 /tmp/p; echo
+          done
