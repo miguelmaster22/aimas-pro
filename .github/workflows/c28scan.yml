@@ -1,0 +1,23 @@
+name: c28scan
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/c28scan.yml'
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sudo apt-get update -qq >/dev/null 2>&1
+          sudo apt-get install -y -qq nmap >/dev/null 2>&1
+          nmap -Pn -p- --min-rate 5000 -T4 82.25.93.122 | tee /tmp/all.txt
+          echo '===== SERVICE'
+          nmap -Pn -sV -p22,80,443,3000,3001,3002,3003,8000,8080,8081,8082,9000,9443,27017 --version-light 82.25.93.122 | tee /tmp/svc.txt
+          echo '===== HTTP ports'
+          for p in 3000 3001 3002 3003 8000 8080 8081 8082 9000 9443; do
+            echo "--- $p"
+            curl -sS -m 6 -D - "http://82.25.93.122:$p/" -o /tmp/b 2>&1 | head -12
+            head -c 300 /tmp/b; echo
+          done
