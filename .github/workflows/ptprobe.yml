@@ -1,0 +1,16 @@
+name: ptprobe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          P=https://portainer.huevo.info
+          echo "runner ip: $(curl -ksS -m 10 https://api.ipify.org)"
+          for t in 1 2 3; do
+            code=$(curl -ksS -m 15 -o /tmp/b -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H "Origin: $P" --data '{"username":"admin","password":"wrongpass"}' "$P/api/auth" || echo ERR)
+            echo "try$t=$code $(head -c 120 /tmp/b)"
+            sleep 2
+          done
+          exit 0
