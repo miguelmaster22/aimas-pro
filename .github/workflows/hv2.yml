@@ -6,13 +6,17 @@ jobs:
     steps:
       - run: |
           set -x
-          DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
-          for p in / /api/user /api/version /api/repos /healthz /api/health /api/info /version /swagger /docs; do
-            echo "===== $p"
-            curl -sS -m 12 -D - -H "Authorization: Bearer $DT" "http://82.25.93.122:27017$p" -o /tmp/b || true
-            head -c 800 /tmp/b 2>/dev/null; echo
+          for p in /api/status /status /ping /metrics /v2/ /api/health /health /healthz /dashboard /api/rawdata /api/http/routers /api/tcp/routers /debug/pprof/ /api/endpoints /api/system/status /version; do
+            echo "===== 27017 $p"
+            curl -sS -m 10 -D - "http://82.25.93.122:27017$p" -o /tmp/b || true
+            head -c 500 /tmp/b 2>/dev/null; echo
           done
-          echo "===== hosts on 27017"
-          for hn in drone.huevo.info mongo.huevo.info portainer.huevo.info n8n.huevo.info api.huevo.info huevo.info; do echo "--- $hn"; curl -sS -m 10 -H "Host: $hn" -H "Authorization: Bearer $DT" "http://82.25.93.122:27017/api/user" -D - -o /tmp/b || true; head -c 300 /tmp/b; echo; done
-          echo "===== tls 27017"
-          curl -skS -m 10 -D - -H "Authorization: Bearer $DT" "https://82.25.93.122:27017/api/user" -o /tmp/b || true; head -c 300 /tmp/b; echo
+          for p in /webhook /webhook/ /message /send /status /api /api/health /bot /qr /instance /v1 /v1/ /api/v1/api-wallet /api/v1/health /test; do
+            echo "===== 8000 $p"
+            curl -sS -m 10 -D - "http://82.25.93.122:8000$p" -o /tmp/b || true
+            head -c 500 /tmp/b 2>/dev/null; echo
+          done
+          echo "===== manager"
+          curl -sS -m 12 http://82.25.93.122:8080/manager -o /tmp/mgr; wc -c /tmp/mgr; cat /tmp/mgr
+          echo "===== docs redirect"
+          curl -sS -m 12 -D - http://82.25.93.122:8080/docs -o /tmp/dc; head -c 800 /tmp/dc
