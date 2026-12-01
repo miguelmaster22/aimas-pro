@@ -1,0 +1,22 @@
+name: hvaimas
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -u
+          IP=82.25.93.122
+          for h in aimas.pro www.aimas.pro api.aimas.pro beta.aimas.pro app.aimas.pro old.aimas.pro test.aimas.pro; do
+            echo "===== $h"
+            getent ahostsv4 "$h" || true
+            timeout 6 openssl s_client -connect $IP:443 -servername "$h" </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName 2>/dev/null || true
+            for p in 80 443; do
+              [ "$p" = 443 ] && S=https || S=http
+              for path in / /health /api/v1/ /api/v1/api-wallet /api/v1/binario/todo /api/plans /api/auth/login /api/user; do
+                echo "--- $h:$p$path"
+                curl -ksS -m 8 --resolve "$h:$p:$IP" -o /tmp/a -w 'HTTP %{http_code} SIZE %{size_download}\n' "$S://$h:$p$path" || true
+                head -c 300 /tmp/a 2>/dev/null; echo
+              done
+            done
+          done
