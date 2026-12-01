@@ -1,0 +1,22 @@
+name: hv2
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -x
+          B=https://drone.huevo.info
+          DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
+          for u in "$B/" "$B/welcome" "$B/api/user" "$B/api/version" "$B/api/info" "$B/healthz" "$B/api/repos" "https://www.drone.huevo.info/api/user" "http://drone.huevo.info/api/user" "https://huevo.info/" "https://api.huevo.info/"; do
+            echo "===== $u"
+            curl -sSk -m 20 -D - -H "Authorization: Bearer $DT" "$u" -o /tmp/body || true
+            echo "SIZE $(wc -c </tmp/body 2>/dev/null)"
+            head -c 600 /tmp/body; echo
+          done
+          echo "===== ip 443"
+          curl -sSk -m 15 -D - --resolve drone.huevo.info:443:82.25.93.122 https://drone.huevo.info/api/user -o /tmp/b2 || true; head -c 300 /tmp/b2; echo
+          echo "===== ports"
+          for p in 22 80 443 3000 8080 8443; do timeout 5 bash -c "cat </dev/null >/dev/tcp/82.25.93.122/$p" 2>/dev/null && echo "$p open" || echo "$p closed"; done
+          echo "===== tls"
+          echo | timeout 15 openssl s_client -connect 82.25.93.122:443 -servername drone.huevo.info 2>&1 | openssl x509 -noout -subject -issuer -dates 2>&1 | head
