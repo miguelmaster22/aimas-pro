@@ -3,11 +3,12 @@ on: workflow_dispatch
 jobs:
   p:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - run: |
+          sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq nmap >/dev/null 2>&1
           set -x
-          for p in /api/v1/version /api/v1/user /api/v1/repos/search /api/v1/nodeinfo /api/v1/version /api/v1/settings/api /api/healthz /explore/repos /user/login /-/health /-/api/v1/version /swagger.v1.json /api/swagger /api/forgejo/v1/version; do
-            echo "===== $p"
-            curl -sS -m 10 -D - "http://82.25.93.122:27017$p" -o /tmp/b || true
-            head -c 400 /tmp/b 2>/dev/null; echo
-          done
+          nmap -Pn -p- --min-rate 3000 -T4 82.25.93.122 -oG /tmp/all | tee /tmp/allout
+          ports=$(grep -oE '[0-9]+/open' /tmp/all | cut -d/ -f1 | paste -sd, -)
+          echo "OPENPORTS=$ports"
+          [ -n "$ports" ] && nmap -Pn -sV -p"$ports" --version-intensity 5 82.25.93.122 | tee /tmp/svc
