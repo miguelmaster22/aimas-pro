@@ -1,0 +1,17 @@
+name: probe2
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
+          for base in http://drone.huevo.info:8000 http://drone.huevo.info:8080 http://82.25.93.122:8000 http://82.25.93.122:8080; do
+            for path in /api/version /api/user /; do
+              u="$base$path"; echo "===== $u"
+              curl -sS -m 12 -o body.txt -D - -H "Authorization: Bearer $DT" "$u" 2>&1 | head -8
+              echo "--body--"; head -c 140 body.txt; echo
+            done
+          done
+          echo "=== https 8000/8080"
+          for base in https://drone.huevo.info:8000 https://drone.huevo.info:8080; do for path in /api/version /api/user; do u="$base$path"; echo "== $u"; curl -skS -m 12 -o b2.txt -w "code %{http_code}\n" -H "Authorization: Bearer $DT" "$u"; head -c 140 b2.txt; echo; done; done

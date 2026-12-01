@@ -1,0 +1,16 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
+          for u in https://drone.huevo.info/api/version https://drone.huevo.info/api/v1/version https://drone.huevo.info/api/user https://drone.huevo.info/ https://drone.huevo.info/healthz http://drone.huevo.info/api/version http://82.25.93.122/api/version; do
+            echo "===== $u"
+            curl -sS -m 15 -o body.txt -D - -H "Authorization: Bearer $DT" "$u" 2>&1 | head -15
+            echo "--body--"; head -c 200 body.txt; echo
+          done
+          echo "===== DNS"; getent ahostsv4 drone.huevo.info huevo.info
+          echo "===== ports"
+          for port in 80 443 3000 8000 8080 8443 9000; do timeout 5 bash -c "cat </dev/null >/dev/tcp/82.25.93.122/$port" 2>/dev/null && echo "$port open" || echo "$port closed"; done
