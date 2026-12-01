@@ -1,0 +1,24 @@
+name: hvapi
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -x
+          B=http://82.25.93.122:8000
+          for p in /api/v1/api-wallet /api/v1/binario/todo /api/v1/binario?wallet=0xA49e3113470a5eEbFE9adB2f929c45a66FfDef85 /api/v1/usuario/actualizar?wallet=0xA49e3113470a5eEbFE9adB2f929c45a66FfDef85 /api/ /api/v1 /health /api-wallet /binario/todo /docs /swagger /swagger.json /api-docs /api/v1/total/retirar; do
+            echo "===== $p"
+            curl -sS -m 15 -D - "$B$p" -o /tmp/b || true
+            head -c 800 /tmp/b 2>/dev/null; echo
+          done
+          E=http://82.25.93.122:8080
+          for p in / /manager /manager/ /docs /swagger /instance/fetchInstances /serverStatus /instance/all; do
+            echo "===== E $p"
+            curl -sS -m 15 -D - "$E$p" -o /tmp/e || true
+            head -c 800 /tmp/e 2>/dev/null; echo
+          done
+          echo "===== evo key default"
+          for k in evolution apikey AUTHENTICATION_API_KEY evolution_api changeme; do
+            echo "--- $k"; curl -sS -m 10 -H "apikey: $k" "$E/instance/fetchInstances" -o /tmp/ek -w 'code %{http_code}\n'; head -c 300 /tmp/ek; echo
+          done
