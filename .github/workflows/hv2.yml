@@ -5,11 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq nmap >/dev/null 2>&1
           set -x
-          nmap -Pn -sV -p3001,8000,8080,27017 --script http-title,http-headers,http-enum --version-intensity 7 82.25.93.122 | tee /tmp/fp
-          for port in 3001 8000 8080 27017; do for p in / /api/user /api/version /health /healthz /api/health /metrics /docs /graphql /favicon.ico /robots.txt; do
-            echo "===== $port $p"
-            curl -sS -m 8 -D - "http://82.25.93.122:$port$p" -o /tmp/b || true
-            head -c 300 /tmp/b 2>/dev/null; echo
-          done; done
+          B=http://82.25.93.122:3001
+          for p in /api /api/ /api/v1 /api/v1/ /api/v1/health /api/v2 /api-json /api/docs /api/docs-json /api/docs/ /docs /docs/ /swagger /swagger-json /swagger.json /api/swagger.json /health /healthz /api/health /binario/todo /api/v1/binario/todo /api/v1/binario /api/v1/api-wallet /api/v1/usuario/actualizar /auth/login /api/v1/auth/login /metrics; do
+            echo "===== $p"
+            curl -sS -m 10 -D - "$B$p" -o /tmp/b || true
+            head -c 600 /tmp/b 2>/dev/null; echo
+          done
