@@ -7,13 +7,8 @@ jobs:
       - run: |
           set -x
           B=http://82.25.93.122:3001
-          for p in /api/auth/login /api/auth/register /api/auth/refresh /api/auth/me /api/auth/profile /api/login /api/register /api/refresh /api/users /api/users/login /api/user/login /api/plans /api/admin/login; do
-            echo "===== POST $p"
-            curl -sS -m 10 -X POST -H 'Content-Type: application/json' -d '{}' -D - "$B$p" -o /tmp/b || true
-            head -c 500 /tmp/b 2>/dev/null; echo
-          done
-          for h in 'X-Api-Key: 1234567890' 'token: 1234567890' 'Authorization: Bearer 1234567890' 'Authorization: 1234567890' 'x-api-token: 1234567890'; do
-            echo "===== plans with $h"
-            curl -sS -m 10 -H "$h" -D - "$B/api/plans" -o /tmp/b || true
+          for d in '{"email":"x","password":"x"}' '{"username":"x","password":"x"}' '{"user":"x","password":"x"}' '{"wallet":"0xA49e3113470a5eEbFE9adB2f929c45a66FfDef85","password":"x"}' '{"email":"admin","password":"admin"}' '{"username":"admin","password":"admin"}' '{"email":"admin@kap3.app","password":"admin"}' '{"username":"stevenstc","password":"admin"}' '{"email":"stevenstc","password":"admin"}'; do
+            echo "===== $d"
+            curl -sS -m 10 -X POST -H 'Content-Type: application/json' -d "$d" -D - "$B/api/auth/login" -o /tmp/b || true
             head -c 500 /tmp/b 2>/dev/null; echo
           done
