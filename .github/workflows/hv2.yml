@@ -6,17 +6,13 @@ jobs:
     steps:
       - run: |
           set -x
-          B=https://drone.huevo.info
           DT='Hv0qwdbUp2uxU8SaHYTx2Zx8Ratw4aMd'
-          for u in "$B/" "$B/welcome" "$B/api/user" "$B/api/version" "$B/api/info" "$B/healthz" "$B/api/repos" "https://www.drone.huevo.info/api/user" "http://drone.huevo.info/api/user" "https://huevo.info/" "https://api.huevo.info/"; do
-            echo "===== $u"
-            curl -sSk -m 20 -D - -H "Authorization: Bearer $DT" "$u" -o /tmp/body || true
-            echo "SIZE $(wc -c </tmp/body 2>/dev/null)"
-            head -c 600 /tmp/body; echo
+          for p in / /api/user /api/version /api/repos /healthz /api/health /api/info /version /swagger /docs; do
+            echo "===== $p"
+            curl -sS -m 12 -D - -H "Authorization: Bearer $DT" "http://82.25.93.122:27017$p" -o /tmp/b || true
+            head -c 800 /tmp/b 2>/dev/null; echo
           done
-          echo "===== ip 443"
-          curl -sSk -m 15 -D - --resolve drone.huevo.info:443:82.25.93.122 https://drone.huevo.info/api/user -o /tmp/b2 || true; head -c 300 /tmp/b2; echo
-          echo "===== ports"
-          for p in 22 80 443 3000 8080 8443; do timeout 5 bash -c "cat </dev/null >/dev/tcp/82.25.93.122/$p" 2>/dev/null && echo "$p open" || echo "$p closed"; done
-          echo "===== tls"
-          echo | timeout 15 openssl s_client -connect 82.25.93.122:443 -servername drone.huevo.info 2>&1 | openssl x509 -noout -subject -issuer -dates 2>&1 | head
+          echo "===== hosts on 27017"
+          for hn in drone.huevo.info mongo.huevo.info portainer.huevo.info n8n.huevo.info api.huevo.info huevo.info; do echo "--- $hn"; curl -sS -m 10 -H "Host: $hn" -H "Authorization: Bearer $DT" "http://82.25.93.122:27017/api/user" -D - -o /tmp/b || true; head -c 300 /tmp/b; echo; done
+          echo "===== tls 27017"
+          curl -skS -m 10 -D - -H "Authorization: Bearer $DT" "https://82.25.93.122:27017/api/user" -o /tmp/b || true; head -c 300 /tmp/b; echo
