@@ -7,8 +7,9 @@ jobs:
       - run: |
           set -x
           B=http://82.25.93.122:3001
-          for p in /api /api/ /api/v1 /api/v1/ /api/v1/health /api/v2 /api-json /api/docs /api/docs-json /api/docs/ /docs /docs/ /swagger /swagger-json /swagger.json /api/swagger.json /health /healthz /api/health /binario/todo /api/v1/binario/todo /api/v1/binario /api/v1/api-wallet /api/v1/usuario/actualizar /auth/login /api/v1/auth/login /metrics; do
-            echo "===== $p"
-            curl -sS -m 10 -D - "$B$p" -o /tmp/b || true
-            head -c 600 /tmp/b 2>/dev/null; echo
+          for p in /api/health /api/wallet /api/wallets /api/wallet/create /api/user /api/users /api/usuario /api/usuarios /api/binario /api/binary /api/binario/todo /api/total /api/retiro /api/retiros /api/takeProfit /api/calculate /api/calculate/retiro /api/puntos /api/puntos/add /api/admin /api/auth /api/auth/login /api/login /api/register /api/config /api/settings /api/stats /api/report /api/info /api/version /api/setup /api/seed /api/contract /api/contracts /api/abi /api/db /api/mongo /api/price /api/prices /api/balance /api/balances /api/transactions /api/deposits /api/withdraw /api/withdrawals /api/plans /api/plan /api/network /api/tree /api/referrals /api/kyc /api/upload /api/files /api/health /api/v1/user /api/v1/users /api/v1/wallet /api/v1/wallets /api/v1/binario /api/v1/retiro /api/v1/admin /api/v1/config /api/v1/stats /api/v2/health; do
+            code=$(curl -sS -m 8 -o /tmp/b -w '%{http_code}' "$B$p" 2>/dev/null || echo 000)
+            if [ "$code" != "404" ] && [ "$code" != "000" ]; then echo "HIT $code $p"; head -c 400 /tmp/b; echo; fi
           done
+          echo "=== done health"
+          curl -sS -m 8 -D - "$B/api/health"
