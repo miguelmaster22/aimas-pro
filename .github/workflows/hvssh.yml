@@ -49,4 +49,4 @@ jobs:
           deploy|kap3
           deploy|aimas
           deploy|huevo
-EOF
+          EOF
